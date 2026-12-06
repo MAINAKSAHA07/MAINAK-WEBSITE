@@ -30,3 +30,13 @@ export const inkBg: Record<Pastel, string> = {
 
 /** CSS custom-property names, for SVG fills. */
 export const cssVar = (c: Pastel, ink = false) => `rgb(var(--${c}${ink ? '-ink' : ''}))`;
+
+/** Tinted frosted glass (see .glass-* in index.css). Use with the `glass` class. */
+export const glassTint: Record<Pastel, string> = {
+  lavender: 'glass-lavender',
+  mint: 'glass-mint',
+  peach: 'glass-peach',
+  sky: 'glass-sky',
+  butter: 'glass-butter',
+  rose: 'glass-rose',
+};

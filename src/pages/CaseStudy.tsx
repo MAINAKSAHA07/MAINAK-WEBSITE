@@ -4,7 +4,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { caseStudies } from '../data/projects';
 import ProjectCover from '../components/ui/ProjectCover';
 import Reveal from '../components/ui/Reveal';
-import { inkBg, inkText, tint } from '../utils/pastel';
+import { glassTint, inkBg, inkText, tint } from '../utils/pastel';
 
 const CaseStudy = () => {
   const { slug } = useParams();
@@ -34,18 +34,18 @@ const CaseStudy = () => {
   return (
     <article className="pb-10 pt-28 md:pt-32">
       <div className="container page-enter">
-        <Link to="/#work" className="link-quiet inline-flex items-center gap-2 text-[14.5px]">
+        <Link to="/#work" className="link-quiet inline-flex items-center gap-2 text-[15px]">
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           All work
         </Link>
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-end">
           <div>
-            <p className={`font-mono text-[12.5px] ${inkText[study.color]}`}>{study.kind}</p>
+            <p className={`font-mono text-[13px] ${inkText[study.color]}`}>{study.kind}</p>
             <h1 className="mt-3 font-display font-light leading-[1] tracking-[-0.03em] [font-size:clamp(2.75rem,7vw,5rem)]">
               {study.name}
             </h1>
-            <p className="mt-5 max-w-xl text-[19px] leading-relaxed text-ink-secondary">{study.tagline}</p>
+            <p className="mt-5 max-w-xl text-[20px] leading-relaxed text-ink-secondary">{study.tagline}</p>
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-5 text-[15px] lg:pb-2">
             <div className="col-span-2">
@@ -97,20 +97,20 @@ const CaseStudy = () => {
 
         <div className="max-w-2xl space-y-16">
           <Reveal as="section">
-            <h2 id="overview" className="font-display text-[30px] tracking-[-0.02em]">Overview</h2>
-            <p className="mt-4 text-[17.5px] leading-[1.75] text-ink-secondary">{study.overview}</p>
+            <h2 id="overview" className="font-display text-[28px] tracking-[-0.02em]">Overview</h2>
+            <p className="mt-4 text-[18px] leading-[1.75] text-ink-secondary">{study.overview}</p>
           </Reveal>
 
           <Reveal as="section">
-            <h2 id="the-problem" className="font-display text-[30px] tracking-[-0.02em]">The problem</h2>
-            <p className={`mt-5 rounded-card p-6 text-[17.5px] leading-[1.75] text-ink-text ${tint[study.color]}`}>{study.problem}</p>
+            <h2 id="the-problem" className="font-display text-[28px] tracking-[-0.02em]">The problem</h2>
+            <p className={`glass mt-5 rounded-card p-6 text-[18px] leading-[1.75] text-ink-text ${glassTint[study.color]}`}>{study.problem}</p>
           </Reveal>
 
           <Reveal as="section">
-            <h2 id="what-i-built" className="font-display text-[30px] tracking-[-0.02em]">What I built</h2>
+            <h2 id="what-i-built" className="font-display text-[28px] tracking-[-0.02em]">What I built</h2>
             <ul className="mt-5 space-y-4">
               {study.built.map((b, i) => (
-                <li key={b} className="flex gap-4 text-[17px] leading-relaxed text-ink-secondary">
+                <li key={b} className="flex gap-4 text-[18px] leading-relaxed text-ink-secondary">
                   <span className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-[12px] text-ink-bg ${inkBg[study.color]}`}>
                     {i + 1}
                   </span>
@@ -121,8 +121,8 @@ const CaseStudy = () => {
           </Reveal>
 
           <Reveal as="section">
-            <h2 id="how-it-fits-together" className="font-display text-[30px] tracking-[-0.02em]">How it fits together</h2>
-            <ul className="mt-5 divide-y divide-ink-text/10 rounded-card border hairline">
+            <h2 id="how-it-fits-together" className="font-display text-[28px] tracking-[-0.02em]">How it fits together</h2>
+            <ul className="glass mt-5 divide-y divide-ink-text/10 rounded-card">
               {study.architecture.map((a) => (
                 <li key={a} className="px-6 py-4 text-[16px] leading-relaxed text-ink-secondary">
                   {a}
@@ -136,12 +136,12 @@ const CaseStudy = () => {
       <div className="container mt-24">
         <Link
           to={`/work/${next.slug}`}
-          className={`lift group flex flex-col gap-4 rounded-[32px] p-8 sm:flex-row sm:items-center sm:justify-between md:p-10 ${tint[next.color]}`}
+          className={`glass glass-hover group flex flex-col gap-4 rounded-[32px] p-8 sm:flex-row sm:items-center sm:justify-between md:p-10 ${glassTint[next.color]}`}
         >
           <div>
             <p className="eyebrow">Next project</p>
-            <p className="mt-2 font-display text-[34px] tracking-[-0.02em]">{next.name}</p>
-            <p className="mt-1 text-[15.5px] text-ink-secondary">{next.tagline}</p>
+            <p className="mt-2 font-display text-[32px] tracking-[-0.02em]">{next.name}</p>
+            <p className="mt-1 text-[16px] text-ink-secondary">{next.tagline}</p>
           </div>
           <span className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-ink-surface transition-transform duration-300 group-hover:translate-x-1 ${inkText[next.color]}`}>
             <ArrowRight className="h-6 w-6" strokeWidth={1.75} />

@@ -29,6 +29,14 @@
   --rose-ink: 160 52 92;
 
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Glass: translucent fill, a bright top edge and a soft neutral drop */
+  --glass-fill: 0.55;
+  --glass-edge: rgb(255 255 255 / 0.7);
+  --glass-shine: rgb(255 255 255 / 0.9);
+  --glass-drop: 0 1px 1px rgb(42 36 51 / 0.03), 0 12px 32px -18px rgb(42 36 51 / 0.22);
+  --glass-drop-hover: 0 1px 1px rgb(42 36 51 / 0.04), 0 18px 44px -18px rgb(42 36 51 / 0.32);
+  --light-wash: 0.75;
   color-scheme: light;
 }
 
@@ -57,6 +65,12 @@
   --butter-ink: 246 216 124;
   --rose-ink: 246 174 200;
 
+  --glass-fill: 0.5;
+  --glass-edge: rgb(255 255 255 / 0.09);
+  --glass-shine: rgb(255 255 255 / 0.14);
+  --glass-drop: 0 1px 1px rgb(0 0 0 / 0.2), 0 14px 36px -18px rgb(0 0 0 / 0.6);
+  --glass-drop-hover: 0 1px 1px rgb(0 0 0 / 0.25), 0 20px 48px -18px rgb(0 0 0 / 0.75);
+  --light-wash: 1;
   color-scheme: dark;
 }
 
@@ -108,7 +122,7 @@
   }
 
   .eyebrow {
-    @apply font-mono text-[12px] uppercase tracking-[0.08em];
+    @apply font-mono text-[13px];
     color: rgb(var(--muted));
   }
 
@@ -121,7 +135,7 @@
   }
 
   .section-lede {
-    @apply mt-4 max-w-2xl text-[17px] leading-relaxed;
+    @apply mt-4 max-w-2xl text-[18px] leading-relaxed;
     color: rgb(var(--text-2));
   }
 
@@ -131,12 +145,53 @@
     border-radius: 18px;
   }
 
-  .lift {
-    transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), background-color 220ms var(--ease);
+  /* Apple-style frosted glass. Set --glass-bg to tint it. */
+  .glass {
+    background-color: var(--glass-bg, rgb(var(--surface) / var(--glass-fill)));
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-drop);
   }
-  .lift:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 14px 30px -18px rgb(var(--text) / 0.35);
+  /* Frosted bar for the navigation once the page scrolls under it */
+  .glass-bar {
+    background-color: rgb(var(--bg) / 0.55);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+    border-bottom: 1px solid var(--glass-edge);
+    box-shadow: 0 1px 0 rgb(var(--hairline) / 0.06);
+  }
+  .glass-hover {
+    transition: box-shadow 220ms var(--ease), background-color 220ms var(--ease), border-color 220ms var(--ease);
+  }
+  .glass-hover:hover {
+    box-shadow: inset 0 1px 0 var(--glass-shine), var(--glass-drop-hover);
+  }
+  .glass-lavender { --glass-bg: rgb(var(--lavender) / 0.58); }
+  .glass-mint { --glass-bg: rgb(var(--mint) / 0.58); }
+  .glass-peach { --glass-bg: rgb(var(--peach) / 0.58); }
+  .glass-sky { --glass-bg: rgb(var(--sky) / 0.58); }
+  .glass-butter { --glass-bg: rgb(var(--butter) / 0.6); }
+  .glass-rose { --glass-bg: rgb(var(--rose) / 0.58); }
+  .glass-hover.glass-lavender:hover { --glass-bg: rgb(var(--lavender) / 0.78); }
+  .glass-hover.glass-mint:hover { --glass-bg: rgb(var(--mint) / 0.78); }
+  .glass-hover.glass-peach:hover { --glass-bg: rgb(var(--peach) / 0.78); }
+  .glass-hover.glass-sky:hover { --glass-bg: rgb(var(--sky) / 0.78); }
+  .glass-hover.glass-butter:hover { --glass-bg: rgb(var(--butter) / 0.8); }
+  .glass-hover.glass-rose:hover { --glass-bg: rgb(var(--rose) / 0.78); }
+
+  /* The page's light: a faint fixed wash of pastel so the glass has something to frost */
+  .light-wash {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: var(--light-wash);
+    background:
+      radial-gradient(48vmax 40vmax at 8% 6%, rgb(var(--lavender) / 0.9), transparent 70%),
+      radial-gradient(40vmax 36vmax at 96% 22%, rgb(var(--peach) / 0.75), transparent 70%),
+      radial-gradient(46vmax 40vmax at 78% 96%, rgb(var(--mint) / 0.8), transparent 70%),
+      radial-gradient(36vmax 30vmax at 10% 88%, rgb(var(--sky) / 0.7), transparent 70%);
   }
 
   .chip {
@@ -151,25 +206,38 @@
 
   .btn {
     @apply inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-medium;
-    transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease), border-color 160ms var(--ease);
+    transition: background-color 160ms var(--ease), color 160ms var(--ease), transform 120ms var(--ease), border-color 160ms var(--ease), box-shadow 160ms var(--ease);
   }
   .btn:active {
     transform: scale(0.97);
   }
+  /* Glossy: a soft highlight over the top half and a lit top edge */
   .btn-primary {
-    background: rgb(var(--text));
+    background-color: rgb(var(--text));
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.06) 50%, rgb(255 255 255 / 0) 51%);
     color: rgb(var(--bg));
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.3),
+      inset 0 -1px 0 rgb(0 0 0 / 0.18),
+      0 6px 16px -8px rgb(var(--text) / 0.55);
   }
   .btn-primary:hover {
-    background: rgb(var(--text) / 0.86);
+    background-color: rgb(var(--text) / 0.88);
+  }
+  .dark .btn-primary {
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0.6) 0%, rgb(255 255 255 / 0.15) 50%, rgb(255 255 255 / 0) 51%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 6px 18px -8px rgb(0 0 0 / 0.7);
   }
   .btn-secondary {
-    background: transparent;
     color: rgb(var(--text));
-    border: 1px solid rgb(var(--hairline) / 0.2);
+    background-color: rgb(var(--surface) / 0.5);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid var(--glass-edge);
+    box-shadow: inset 0 1px 0 var(--glass-shine), 0 1px 2px rgb(var(--text) / 0.05);
   }
   .btn-secondary:hover {
-    background: rgb(var(--raised));
+    background-color: rgb(var(--surface) / 0.8);
   }
   .btn-sm {
     @apply h-10 px-4 text-[14px];
@@ -243,6 +311,73 @@
     to { opacity: 1; transform: none; }
   }
 
+
+  /* ---------- Door intro ---------- */
+  .door-stage {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    perspective: 1800px;
+    cursor: pointer;
+  }
+  .door {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50.2%;
+    background-color: rgb(var(--surface) / 0.42);
+    background-image:
+      linear-gradient(105deg, rgb(255 255 255 / 0.35) 0%, rgb(255 255 255 / 0) 38%),
+      linear-gradient(180deg, rgb(var(--lavender) / 0.35), rgb(var(--peach) / 0.25) 55%, rgb(var(--mint) / 0.3));
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+    backdrop-filter: blur(30px) saturate(180%);
+    transition: transform 1100ms cubic-bezier(0.65, 0, 0.25, 1), opacity 360ms ease 760ms;
+    will-change: transform, opacity;
+    backface-visibility: hidden;
+  }
+  .door-left {
+    left: 0;
+    transform-origin: left center;
+    border-right: 1px solid var(--glass-edge);
+    box-shadow: inset -1px 0 0 var(--glass-shine), inset 0 1px 0 var(--glass-shine);
+  }
+  .door-right {
+    right: 0;
+    transform-origin: right center;
+    border-left: 1px solid var(--glass-edge);
+    box-shadow: inset 1px 0 0 var(--glass-shine), inset 0 1px 0 var(--glass-shine);
+  }
+  .door-handle {
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 96px;
+    margin-top: 88px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0.95), rgb(var(--text) / 0.18) 55%, rgb(255 255 255 / 0.6));
+    box-shadow: 0 6px 14px -6px rgb(var(--text) / 0.45);
+  }
+  .door-handle-left { right: 20px; }
+  .door-handle-right { left: 20px; }
+  .door-mark {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 300ms var(--ease), transform 300ms var(--ease);
+    animation: page-enter 500ms var(--ease) both;
+  }
+  .door-stage.is-open .door-left { transform: rotateY(-96deg); opacity: 0; }
+  .door-stage.is-open .door-right { transform: rotateY(96deg); opacity: 0; }
+  .door-stage.is-open .door-mark { opacity: 0; transform: scale(0.96); }
+  .door-stage.is-open { pointer-events: none; }
+
+  /* Hold the page's own entrance until the doors open */
+  html[data-door='closed'] .page-enter { animation-play-state: paused; }
+  html[data-door='open'] .page-enter { animation-delay: 380ms; }
+
   /* Long-form blog HTML (authored with slate utility classes) mapped onto the theme */
   .post-body { color: rgb(var(--text-2)); }
   .post-body p, .post-body li { color: rgb(var(--text-2)) !important; font-size: 17px; line-height: 1.75; }
@@ -264,8 +399,9 @@
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .reveal { opacity: 1; transform: none; transition: none; }
-  .lift:hover { transform: none; }
   .page-enter { animation: none; }
+  .door { transition: opacity 300ms linear; }
+  .door-stage.is-open .door-left, .door-stage.is-open .door-right { transform: none; }
 }
 
 ::-webkit-scrollbar { width: 10px; height: 10px; }

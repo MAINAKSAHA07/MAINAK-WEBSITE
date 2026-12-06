@@ -37,17 +37,17 @@ const BlogPost = () => {
   return (
     <article className="pb-16 pt-28 md:pt-36">
       <div className="mx-auto max-w-3xl px-5 sm:px-6 md:px-8 page-enter">
-        <Link to="/blog" className="link-quiet inline-flex items-center gap-2 text-[14.5px]">
+        <Link to="/blog" className="link-quiet inline-flex items-center gap-2 text-[15px]">
           <ArrowLeft className="h-4 w-4" strokeWidth={1.75} />
           All posts
         </Link>
 
-        <p className="mt-10 font-mono text-[12.5px] text-deep-lavender">{post.category}</p>
+        <p className="mt-10 font-mono text-[13px] text-deep-lavender">{post.category}</p>
         <h1 className="mt-3 font-display font-light leading-[1.05] tracking-[-0.025em] [font-size:clamp(2.25rem,5.5vw,3.75rem)]">
           {post.title}
         </h1>
-        <p className="mt-5 text-[19px] leading-relaxed text-ink-secondary">{post.excerpt}</p>
-        <p className="mt-6 font-mono text-[12.5px] text-ink-muted">
+        <p className="mt-5 text-[20px] leading-relaxed text-ink-secondary">{post.excerpt}</p>
+        <p className="mt-6 font-mono text-[13px] text-ink-muted">
           {post.author} · {post.date} · {post.readTime}
         </p>
 
@@ -60,7 +60,7 @@ const BlogPost = () => {
         <div className="post-body mt-12" dangerouslySetInnerHTML={{ __html: post.content }} />
 
         <div className="mt-16 flex flex-wrap items-center gap-3 border-t hairline pt-8">
-          <span className="mr-2 text-[14.5px] text-ink-secondary">Share this post</span>
+          <span className="mr-2 text-[15px] text-ink-secondary">Share this post</span>
           <a
             href={`https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(url)}&title=${encodeURIComponent(post.title)}`}
             target="_blank"

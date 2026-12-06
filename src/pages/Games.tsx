@@ -6,14 +6,14 @@ const games = [
     description: 'Move your cursor and watch the balls react to its position and motion.',
     image: '/assets/ball_light.png',
     path: '/games/interactive-balls',
-    tint: 'bg-pastel-sky',
+    tint: 'glass-sky',
   },
   {
     title: 'Stack Game',
     description: 'Click or press space to stack blocks as high as you can.',
     image: '/assets/stack.png',
     path: '/games/stack-game',
-    tint: 'bg-pastel-peach',
+    tint: 'glass-peach',
   },
 ];
 

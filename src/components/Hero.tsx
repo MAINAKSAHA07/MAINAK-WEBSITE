@@ -12,21 +12,18 @@ const Hero = () => {
     <section id="home" className="relative overflow-hidden pt-28 md:pt-36">
       <div className="container grid items-center gap-14 pb-16 md:pb-24 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
         <div className="page-enter">
-          <span className="chip bg-pastel-mint text-deep-mint">
-            <span className="relative flex h-2 w-2">
-              <span className="absolute inline-flex h-full w-full rounded-full bg-deep-mint opacity-40 motion-safe:animate-ping" />
-              <span className="relative inline-flex h-2 w-2 rounded-full bg-deep-mint" />
-            </span>
+          <span className="chip glass text-ink-text">
+            <span className="h-2 w-2 rounded-full bg-deep-lavender" />
             Backend Engineer at Cetana
           </span>
 
           <h1 className="mt-7 font-display font-light leading-[0.95] tracking-[-0.035em] [font-size:clamp(3.4rem,9vw,7rem)] [font-variation-settings:'opsz'_144,'SOFT'_100]">
             Mainak
             <br />
-            <span className="italic text-deep-lavender">Saha</span>
+            <span className="text-deep-lavender">Saha</span>
           </h1>
 
-          <p className="mt-7 max-w-xl text-[19px] leading-[1.6] text-ink-secondary md:text-[21px]">
+          <p className="mt-7 max-w-xl text-[20px] leading-[1.6] text-ink-secondary md:text-[20px]">
             Backend and applied-AI engineer. I build multi-tenant APIs, AI agent systems and the
             infrastructure under them, and I own them all the way to production.
           </p>
@@ -72,11 +69,7 @@ const Hero = () => {
         </div>
 
         <div className="page-enter relative mx-auto w-full max-w-[400px] [animation-delay:120ms] lg:mr-0">
-          {/* Flat pastel shapes behind the portrait */}
-          <div aria-hidden className="absolute -left-8 top-10 h-40 w-40 rounded-full bg-pastel-lavender" />
-          <div aria-hidden className="absolute -bottom-6 -right-6 h-32 w-32 rounded-[36px] bg-pastel-peach rotate-12" />
-
-          <figure className="relative rotate-[2deg] rounded-panel bg-pastel-butter p-3 transition-transform duration-500 ease-brand hover:rotate-0">
+          <figure className="relative rounded-panel bg-pastel-butter p-3">
             <img
               src="/mainak.webp"
               alt="Mainak Saha, smiling, arms crossed, in a mustard hoodie"
@@ -85,12 +78,12 @@ const Hero = () => {
               className="aspect-[4/5] w-full rounded-[20px] object-cover object-[50%_20%]"
               {...{ fetchpriority: "high" }}
             />
-            <figcaption className="absolute -bottom-5 left-6 right-6 flex items-center justify-between gap-3 rounded-2xl border hairline bg-ink-surface px-4 py-3 shadow-[0_12px_30px_-18px_rgb(var(--text)/0.5)]">
+            <figcaption className="glass absolute -bottom-6 left-6 right-6 flex items-center justify-between gap-3 rounded-2xl px-4 py-3">
               <span className="text-[13px] leading-snug text-ink-secondary">
-                <span className="eyebrow block !text-[10.5px]">Now shipping</span>
+                <span className="eyebrow block !text-[12px]">Now shipping</span>
                 AI agent orchestration &amp; policy systems
               </span>
-              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-deep-mint" />
+              <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-deep-lavender" />
             </figcaption>
           </figure>
         </div>

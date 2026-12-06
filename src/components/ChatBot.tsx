@@ -108,7 +108,7 @@ const ChatBot = () => {
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open the portfolio assistant"
-          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-ink-text py-3 pl-4 pr-5 text-[14.5px] font-medium text-ink-bg shadow-[0_14px_34px_-14px_rgb(var(--text)/0.6)] transition-transform hover:-translate-y-0.5 sm:bottom-7 sm:right-7"
+          className="btn-primary fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full py-3 pl-4 pr-5 text-[15px] font-medium transition-transform active:scale-[0.97] sm:bottom-7 sm:right-7"
         >
           <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.9} />
           Ask about Mainak
@@ -119,14 +119,14 @@ const ChatBot = () => {
         <div
           role="dialog"
           aria-label="Portfolio assistant"
-          className="page-enter fixed inset-x-3 bottom-3 z-50 flex h-[min(600px,78vh)] flex-col overflow-hidden rounded-[26px] border hairline bg-ink-surface shadow-[0_24px_60px_-24px_rgb(var(--text)/0.5)] sm:inset-x-auto sm:bottom-7 sm:right-7 sm:w-[400px]"
+          className="glass page-enter fixed inset-x-3 bottom-3 z-50 flex h-[min(600px,78vh)] flex-col overflow-hidden rounded-[28px] [--glass-bg:rgb(var(--surface)/0.72)] sm:inset-x-auto sm:bottom-7 sm:right-7 sm:w-[400px]"
         >
-          <div className="flex items-center justify-between bg-pastel-lavender px-5 py-4">
+          <div className="flex items-center justify-between border-b hairline bg-pastel-lavender/50 px-5 py-4">
             <div className="flex items-center gap-3">
               <img src="/mainak.webp" alt="" className="h-9 w-9 rounded-full object-cover object-top" />
               <div>
                 <p className="text-[15px] font-medium leading-tight">Ask about Mainak</p>
-                <p className="text-[12.5px] text-ink-secondary">AI assistant · answers from his profile</p>
+                <p className="text-[13px] text-ink-secondary">AI assistant · answers from his profile</p>
               </div>
             </div>
             <button
@@ -143,8 +143,8 @@ const ChatBot = () => {
             {messages.map((m, i) => (
               <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
                 <p
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-[18px] px-4 py-2.5 text-[14.5px] leading-relaxed ${
-                    m.role === 'user' ? 'rounded-br-md bg-ink-text text-ink-bg' : 'rounded-bl-md bg-ink-raised text-ink-text'
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-[18px] px-4 py-2.5 text-[15px] leading-relaxed ${
+                    m.role === 'user' ? 'btn-primary rounded-br-md' : 'glass rounded-bl-md text-ink-text'
                   }`}
                 >
                   {m.content}
@@ -159,7 +159,7 @@ const ChatBot = () => {
                     key={s}
                     type="button"
                     onClick={() => send(s)}
-                    className="rounded-full border hairline px-3 py-1.5 text-left text-[13px] text-ink-secondary transition-colors hover:bg-pastel-lavender hover:text-ink-text"
+                    className="glass rounded-full px-3 py-1.5 text-left text-[13px] text-ink-secondary transition-colors hover:text-ink-text"
                   >
                     {s}
                   </button>
@@ -171,7 +171,7 @@ const ChatBot = () => {
               <div className="flex items-center gap-2 text-[13px] text-ink-muted">
                 <span className="flex gap-1" aria-hidden>
                   {[0, 1, 2].map((d) => (
-                    <span key={d} className="h-1.5 w-1.5 rounded-full bg-ink-muted motion-safe:animate-bounce" style={{ animationDelay: `${d * 120}ms` }} />
+                    <span key={d} className="h-1.5 w-1.5 rounded-full bg-ink-muted motion-safe:animate-pulse" style={{ animationDelay: `${d * 160}ms` }} />
                   ))}
                 </span>
                 {waking ? 'Waking up the assistant…' : 'Thinking…'}
@@ -200,7 +200,7 @@ const ChatBot = () => {
               type="submit"
               disabled={loading || !input.trim()}
               aria-label="Send"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-text text-ink-bg transition-opacity disabled:opacity-35"
+              className="btn-primary flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-opacity disabled:opacity-35"
             >
               <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2} />
             </button>

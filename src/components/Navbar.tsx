@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import ThemeToggle from './ui/ThemeToggle';
+import Logo from './ui/Logo';
 import { mainResumePdfHref } from '../constants/resumeUrls';
 
 const navLinks = [
@@ -58,16 +59,14 @@ const Navbar = () => {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-300 ${
-        scrolled || open ? 'border-b hairline bg-ink-bg/80 backdrop-blur-md' : 'border-b border-transparent'
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300 ${
+        scrolled || open ? 'glass-bar' : 'border-b border-transparent'
       }`}
     >
       <nav className="container flex h-[72px] items-center justify-between">
         <Link to="/" className="group flex items-center gap-2.5" aria-label="Mainak Saha, home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-pastel-butter font-display text-[17px] text-deep-butter transition-transform duration-300 group-hover:rotate-[-8deg]">
-            m
-          </span>
-          <span className="font-display text-[19px] tracking-tight">Mainak Saha</span>
+          <Logo className="h-10 w-10" />
+          <span className="font-display text-[20px] tracking-tight">Mainak Saha</span>
         </Link>
 
         <div className="hidden items-center gap-1 md:flex">
@@ -76,7 +75,7 @@ const Navbar = () => {
               key={l.id}
               href={`/#${l.id}`}
               onClick={go(l.id)}
-              className={`rounded-full px-3.5 py-2 text-[14.5px] transition-colors ${
+              className={`rounded-full px-3.5 py-2 text-[15px] transition-colors ${
                 active === l.id ? 'bg-ink-raised text-ink-text' : 'text-ink-secondary hover:text-ink-text'
               }`}
             >
@@ -112,7 +111,7 @@ const Navbar = () => {
                 key={l.id}
                 href={`/#${l.id}`}
                 onClick={go(l.id)}
-                className="rounded-2xl px-4 py-3 font-display text-[22px] text-ink-text hover:bg-ink-raised"
+                className="rounded-2xl px-4 py-3 font-display text-[24px] text-ink-text hover:bg-ink-raised"
               >
                 {l.name}
               </a>

@@ -1,10 +1,10 @@
 import { ArrowUpRight } from 'lucide-react';
 import { experience, leadership } from '../data/profile';
 import Reveal from './ui/Reveal';
-import { inkBg, inkText, tint } from '../utils/pastel';
+import { glassTint, inkText } from '../utils/pastel';
 
 const Experience = () => (
-  <section id="experience" className="section bg-ink-deep/60">
+  <section id="experience" className="section">
     <div className="container">
       <div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-16">
         <Reveal className="lg:sticky lg:top-28 lg:self-start">
@@ -21,14 +21,14 @@ const Experience = () => (
             <Reveal as="li" key={`${job.company}-${job.role}`} delay={Math.min(i, 3) * 60} className="relative pb-12 pl-10 last:pb-0">
               <span
                 aria-hidden
-                className={`absolute left-0 top-2 h-[15px] w-[15px] rounded-full border-[3px] border-ink-bg ${inkBg[job.color]}`}
+                className={`absolute left-0 top-2 h-4 w-4 rounded-full border-[3px] border-ink-bg ${job.current ? 'bg-deep-lavender' : 'bg-ink-muted/50'}`}
               />
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <p className="font-mono text-[12.5px] text-ink-muted">{job.period}</p>
-                {job.current && <span className={`chip !py-0.5 !text-[11.5px] ${tint.mint} ${inkText.mint}`}>Current</span>}
+                <p className="font-mono text-[13px] text-ink-muted">{job.period}</p>
+                {job.current && <span className="chip glass !py-0.5 !text-[12px] text-ink-text">Current</span>}
               </div>
-              <h3 className="mt-1.5 text-[21px] font-medium tracking-[-0.01em]">{job.role}</h3>
-              <p className={`text-[16px] font-medium ${inkText[job.color]}`}>{job.company}</p>
+              <h3 className="mt-1.5 text-[20px] font-medium tracking-[-0.01em]">{job.role}</h3>
+              <p className="text-[16px] text-ink-secondary">{job.company}</p>
               <p className="mt-3 text-[16px] leading-relaxed text-ink-secondary">{job.summary}</p>
               <ul className="mt-3 space-y-2">
                 {job.points.map((pt) => (
@@ -44,22 +44,22 @@ const Experience = () => (
       </div>
 
       <Reveal className="mt-24">
-        <h3 className="font-display text-[30px] tracking-[-0.02em]">Leadership &amp; recognition</h3>
+        <h3 className="font-display text-[28px] tracking-[-0.02em]">Leadership &amp; recognition</h3>
         <div className="mt-8 grid gap-5 md:grid-cols-2">
           {leadership.map((item) => {
             const body = (
               <>
                 <p className={`font-mono text-[12px] ${inkText[item.color]}`}>{item.org}</p>
-                <h4 className="mt-2 flex items-start justify-between gap-3 text-[19px] font-medium">
+                <h4 className="mt-2 flex items-start justify-between gap-3 text-[20px] font-medium">
                   {item.title}
                   {item.href && <ArrowUpRight className={`h-5 w-5 shrink-0 ${inkText[item.color]}`} strokeWidth={1.75} />}
                 </h4>
                 <p className="mt-2 text-[15px] leading-relaxed text-ink-secondary">{item.text}</p>
               </>
             );
-            const cls = `block rounded-card p-7 ${tint[item.color]}`;
+            const cls = `glass block rounded-card p-7 ${glassTint[item.color]}`;
             return item.href ? (
-              <a key={item.title} href={item.href} target="_blank" rel="noopener noreferrer" className={`${cls} lift`}>
+              <a key={item.title} href={item.href} target="_blank" rel="noopener noreferrer" className={`${cls} glass-hover`}>
                 {body}
               </a>
             ) : (

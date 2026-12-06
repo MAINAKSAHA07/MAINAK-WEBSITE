@@ -7,11 +7,11 @@ const Footer = () => (
   <footer className="border-t hairline">
     <div className="container flex flex-col gap-10 py-14 md:flex-row md:items-end md:justify-between">
       <div>
-        <p className="font-display text-[26px] tracking-[-0.02em]">Mainak Saha</p>
+        <p className="font-display text-[28px] tracking-[-0.02em]">Mainak Saha</p>
         <p className="mt-1 text-[15px] text-ink-secondary">Backend &amp; applied-AI engineer.</p>
       </div>
 
-      <nav className="flex flex-wrap gap-x-6 gap-y-3 text-[14.5px]" aria-label="Footer">
+      <nav className="flex flex-wrap gap-x-6 gap-y-3 text-[15px]" aria-label="Footer">
         <a href={links.github} target="_blank" rel="noopener noreferrer" className="link-quiet">GitHub</a>
         <a href={links.linkedin} target="_blank" rel="noopener noreferrer" className="link-quiet">LinkedIn</a>
         <a href={`mailto:${links.email}`} className="link-quiet">Email</a>

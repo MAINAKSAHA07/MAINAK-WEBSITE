@@ -10,6 +10,7 @@ import Contact from './components/Contact';
 import Footer from './components/Footer';
 import ChatBot from './components/ChatBot';
 import ScrollManager from './components/ScrollManager';
+import DoorIntro from './components/DoorIntro';
 import CaseStudy from './pages/CaseStudy';
 
 const BlogsPage = lazy(() => import('./components/BlogsPage'));
@@ -33,7 +34,9 @@ function App() {
   return (
     <Router>
       <ScrollManager />
-      <div className="min-h-screen bg-ink-bg text-ink-text">
+      <DoorIntro />
+      <div aria-hidden className="light-wash" />
+      <div className="relative z-10 min-h-screen text-ink-text">
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink-text focus:px-4 focus:py-2 focus:text-ink-bg"

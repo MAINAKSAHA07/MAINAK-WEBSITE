@@ -57,14 +57,14 @@ const Contact = () => {
   return (
     <section id="contact" className="section">
       <div className="container">
-        <Reveal className="rounded-[36px] bg-pastel-lavender p-7 sm:p-10 md:p-14">
+        <Reveal className="glass glass-lavender rounded-[36px] p-7 sm:p-10 md:p-14">
           <div className="grid gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
             <div>
               <p className="eyebrow !text-deep-lavender">Contact</p>
               <h2 className="section-title mt-3">
-                Let’s build something <span className="italic">that ships.</span>
+                Let’s build something that ships
               </h2>
-              <p className="mt-5 max-w-md text-[17px] leading-relaxed text-ink-secondary">
+              <p className="mt-5 max-w-md text-[18px] leading-relaxed text-ink-secondary">
                 Open to backend, applied-AI and forward-deployed roles in SF, NYC or remote, and to interesting
                 product work.
               </p>
@@ -79,7 +79,7 @@ const Contact = () => {
                 </button>
               </div>
 
-              <ul className="mt-10 space-y-3 text-[15.5px]">
+              <ul className="mt-10 space-y-3 text-[16px]">
                 {[
                   { label: 'LinkedIn', value: 'in/mainaksaha08', href: links.linkedin },
                   { label: 'GitHub', value: 'MAINAKSAHA07', href: links.github },
@@ -101,19 +101,19 @@ const Contact = () => {
               </ul>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4 rounded-card bg-ink-surface p-6 sm:p-8">
+            <form onSubmit={handleSubmit} className="glass space-y-4 rounded-card p-6 sm:p-8">
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block">
-                  <span className="mb-1.5 block text-[13.5px] text-ink-secondary">Name</span>
+                  <span className="mb-1.5 block text-[14px] text-ink-secondary">Name</span>
                   <input name="name" value={form.name} onChange={onChange} className="input-field" autoComplete="name" required />
                 </label>
                 <label className="block">
-                  <span className="mb-1.5 block text-[13.5px] text-ink-secondary">Email</span>
+                  <span className="mb-1.5 block text-[14px] text-ink-secondary">Email</span>
                   <input type="email" name="email" value={form.email} onChange={onChange} className="input-field" autoComplete="email" required />
                 </label>
               </div>
               <label className="block">
-                <span className="mb-1.5 block text-[13.5px] text-ink-secondary">Message</span>
+                <span className="mb-1.5 block text-[14px] text-ink-secondary">Message</span>
                 <textarea name="message" value={form.message} onChange={onChange} className="input-field" required />
               </label>
               <div className="flex flex-wrap items-center gap-4 pt-1">
