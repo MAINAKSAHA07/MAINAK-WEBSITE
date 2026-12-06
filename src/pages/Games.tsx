@@ -4,31 +4,26 @@ import GameCard from '../components/games/GameCard';
 const games = [
   {
     title: 'Interactive Balls',
-    description: 'Move your mouse around to interact with colorful balls that react to your cursor position.',
+    description: 'Move your cursor to interact with balls that react to position and motion.',
     image: '/assets/ball_light.png',
-    path: '/games/interactive-balls'
+    path: '/games/interactive-balls',
   },
   {
     title: 'Stack Game',
-    description: 'Click or press the spacebar to stack the blocks as high as you can!',
+    description: 'Click or press space to stack blocks as high as you can.',
     image: '/assets/stack.png',
-    path: '/games/stack-game'
+    path: '/games/stack-game',
   },
-  // Add more games here as you create them
 ];
 
 const Games: React.FC = () => {
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 pt-20 pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-bold text-slate-800 dark:text-white mb-4">Interactive Games</h1>
-          <p className="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
-            Explore a collection of fun and interactive games. Each game offers a unique experience!
-          </p>
-        </div>
+    <div className="relative min-h-screen overflow-hidden pb-16 pt-24 text-ink-text">
+      <div className="container relative z-20">
+        <h1 className="section-title">Games</h1>
+        <p className="section-lede">Small interactive experiments built for the browser.</p>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {games.map((game) => (
             <GameCard
               key={game.path}
@@ -44,4 +39,4 @@ const Games: React.FC = () => {
   );
 };
 
-export default Games; 
+export default Games;

@@ -11,36 +11,32 @@ import BlogsPage from './components/BlogsPage';
 import BlogPost from './components/BlogPost';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import { StarsCanvas } from './components/StarBackground';
-import TargetCursor from './components/TargetCursor';
-import { useTheme } from './context/ThemeContext';
 import Games from './pages/Games';
 import InteractiveBallsGame from './pages/games/InteractiveBallsGame';
 import StackGame from './pages/games/StackGame';
 import ChatBot from './components/ChatBot';
 
 function App() {
-  const { theme } = useTheme();
-
   return (
     <Router>
-      <div className="min-h-screen w-full overflow-x-hidden bg-[#030014]">
-        <TargetCursor spinDuration={2} hideDefaultCursor={false} parallaxOn={true} />
-        <StarsCanvas />
+      <div className="relative min-h-screen w-full overflow-x-hidden bg-ink-bg text-ink-text">
         <Navbar />
         <div className="relative z-10 pb-24 md:pb-0">
           <Routes>
-            <Route path="/" element={
-              <main>
-                <Hero />
-                <About />
-                <Projects />
-                <Experience />
-                <Leadership />
-                <Blog />
-                <Contact />
-              </main>
-            } />
+            <Route
+              path="/"
+              element={
+                <main>
+                  <Hero />
+                  <About />
+                  <Projects />
+                  <Experience />
+                  <Leadership />
+                  <Blog />
+                  <Contact />
+                </main>
+              }
+            />
             <Route path="/blog" element={<BlogsPage />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/games" element={<Games />} />

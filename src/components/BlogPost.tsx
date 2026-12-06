@@ -1,7 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Clock, User, Calendar, ArrowLeft, Share2, Bookmark, ThumbsUp, MessageCircle, X } from 'lucide-react';
-import { motion } from 'framer-motion';
+import { Clock, User, Calendar, ArrowLeft, Share2, Bookmark, ThumbsUp, MessageCircle } from 'lucide-react';
 import { blogs } from '../data/blogs';
 import { Blog, matchSlug } from '../utils/slugify';
 
@@ -87,14 +86,11 @@ const BlogPost: React.FC = () => {
 
   if (!blog) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-transparent z-20 relative">
+      <div className="relative z-20 flex min-h-screen items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-white mb-4">Blog Not Found</h1>
-          <p className="text-gray-400 mb-8">The blog post you're looking for doesn't exist.</p>
-          <button
-            onClick={() => navigate('/blog')}
-            className="px-6 py-3 bg-[rgba(112,66,248,0.38)] border border-[#7042f88b] text-white rounded-lg hover:bg-[#b49bff]/20 transition-colors"
-          >
+          <h1 className="section-title">Post not found</h1>
+          <p className="mt-3 text-ink-secondary">That article does not exist.</p>
+          <button onClick={() => navigate('/blog')} className="btn btn-secondary mt-8">
             Back to Blog
           </button>
         </div>
@@ -144,79 +140,89 @@ const BlogPost: React.FC = () => {
   ];
 
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.5 }}
-      className="min-h-screen bg-transparent relative z-20 py-20"
-    >
-      <div className="max-w-4xl mx-auto px-4 mt-16">
-        <article className="card shadow-lg overflow-hidden border border-[#7042f88b]">
-          <img
-            src={blog.image}
-            alt={blog.title}
-            className="w-full h-96 object-cover"
-          />
-          <div className="p-8">
-            <h1 className="text-4xl font-bold text-white mb-4">
+    <div className="relative z-20 min-h-screen py-24">
+      <div className="mx-auto max-w-3xl px-6 md:px-8">
+        <button
+          onClick={() => navigate('/blog')}
+          className="link-quiet mb-8 inline-flex items-center gap-2 text-[14px]"
+        >
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+          Blog
+        </button>
+        <article className="surface overflow-hidden">
+          <img src={blog.image} alt="" className="h-72 w-full object-cover opacity-90 md:h-96" />
+          <div className="p-6 md:p-8">
+            <p className="mono-meta">{blog.category}</p>
+            <h1 className="mt-3 text-[clamp(1.75rem,4vw,2.5rem)] font-medium leading-tight tracking-[-0.02em] text-ink-text">
               {blog.title}
             </h1>
-            <div className="flex items-center text-gray-400 mb-6 font-medium">
-              <span className="mr-4 flex items-center"><User className="w-4 h-4 mr-1" />{blog.author}</span>
-              <span className="mr-4 flex items-center"><Calendar className="w-4 h-4 mr-1" />{blog.date}</span>
-              <span className="flex items-center"><Clock className="w-4 h-4 mr-1" />{blog.readTime}</span>
+            <div className="mt-4 flex flex-wrap items-center gap-4 text-ink-muted">
+              <span className="inline-flex items-center gap-1.5 text-[13px]">
+                <User className="h-3.5 w-3.5" strokeWidth={1.5} />
+                {blog.author}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[13px]">
+                <Calendar className="h-3.5 w-3.5" strokeWidth={1.5} />
+                {blog.date}
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-[13px]">
+                <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
+                {blog.readTime}
+              </span>
             </div>
-            <div className="prose prose-invert max-w-none text-gray-300" dangerouslySetInnerHTML={{ __html: blog.content }} />
-            
-            {/* Interactive Features */}
-            <div className="mt-8 pt-6 border-t border-[rgba(112,66,248,0.38)]">
-              <div className="flex items-center space-x-4 mb-6">
+            <div
+              className="prose prose-invert mt-8 max-w-none text-ink-secondary prose-headings:font-medium prose-headings:text-ink-text prose-a:text-ink-text"
+              dangerouslySetInnerHTML={{ __html: blog.content }}
+            />
+
+            <div className="mt-8 border-t border-[var(--hairline)] pt-6">
+              <div className="mb-6 flex flex-wrap items-center gap-2">
                 <button
                   onClick={handleLike}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors border ${
+                  className={`inline-flex items-center gap-2 rounded-control border px-3 py-2 text-[13px] transition-colors ${
                     isLiked
-                      ? 'bg-[rgba(112,66,248,0.38)] text-[#b49bff] border-[#7042f88b]'
-                      : 'bg-transparent text-gray-400 border-[rgba(112,66,248,0.38)] hover:bg-[rgba(112,66,248,0.2)]'
+                      ? 'border-accent/40 bg-ink-raised text-ink-text'
+                      : 'border-[var(--hairline)] text-ink-secondary hover:bg-ink-raised'
                   }`}
                 >
-                  <ThumbsUp className="w-5 h-5" />
-                  <span>{likes}</span>
+                  <ThumbsUp className="h-4 w-4" strokeWidth={1.5} />
+                  <span className="font-mono tabular-nums">{likes}</span>
                 </button>
 
                 <button
                   onClick={() => setShowComments(!showComments)}
-                  className="flex items-center space-x-2 px-4 py-2 bg-transparent border border-[rgba(112,66,248,0.38)] text-gray-400 rounded-lg hover:bg-[rgba(112,66,248,0.2)] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-control border border-[var(--hairline)] px-3 py-2 text-[13px] text-ink-secondary transition-colors hover:bg-ink-raised"
                 >
-                  <MessageCircle className="w-5 h-5" />
-                  <span>{comments.length}</span>
+                  <MessageCircle className="h-4 w-4" strokeWidth={1.5} />
+                  <span className="font-mono tabular-nums">{comments.length}</span>
                 </button>
 
                 <button
                   onClick={handleBookmark}
-                  className={`flex items-center space-x-2 px-4 py-2 rounded-lg transition-colors border ${
+                  className={`inline-flex items-center gap-2 rounded-control border px-3 py-2 text-[13px] transition-colors ${
                     isBookmarked
-                      ? 'bg-[rgba(112,66,248,0.38)] text-[#b49bff] border-[#7042f88b]'
-                      : 'bg-transparent border-[rgba(112,66,248,0.38)] text-gray-400 hover:bg-[rgba(112,66,248,0.2)]'
+                      ? 'border-accent/40 bg-ink-raised text-ink-text'
+                      : 'border-[var(--hairline)] text-ink-secondary hover:bg-ink-raised'
                   }`}
                 >
-                  <Bookmark className="w-5 h-5" />
+                  <Bookmark className="h-4 w-4" strokeWidth={1.5} />
                 </button>
 
                 <div className="relative">
                   <button
                     onClick={() => setShowShareMenu(!showShareMenu)}
-                    className="flex items-center space-x-2 px-4 py-2 bg-transparent border border-[rgba(112,66,248,0.38)] text-gray-400 rounded-lg hover:bg-[rgba(112,66,248,0.2)] transition-colors"
+                    className="inline-flex items-center gap-2 rounded-control border border-[var(--hairline)] px-3 py-2 text-[13px] text-ink-secondary transition-colors hover:bg-ink-raised"
                   >
-                    <Share2 className="w-5 h-5" />
+                    <Share2 className="h-4 w-4" strokeWidth={1.5} />
                   </button>
 
                   {showShareMenu && (
-                    <div className="absolute right-0 mt-2 w-48 bg-[#030014] border border-[#7042f88b] rounded-lg shadow-[0_0_10px_#bf97ff3d] py-2 z-10">
+                    <div className="absolute right-0 z-10 mt-2 w-44 rounded-control border border-[var(--hairline)] bg-ink-surface py-1">
                       {shareOptions.map((option) => (
                         <button
                           key={option.name}
                           onClick={() => handleShare(option.url)}
-                          className="w-full px-4 py-2 text-left text-gray-300 hover:bg-[rgba(112,66,248,0.2)] transition-colors"
+                          className="w-full px-3 py-2 text-left text-[13px] text-ink-secondary hover:bg-ink-raised hover:text-ink-text"
                         >
                           {option.name}
                         </button>
@@ -226,34 +232,30 @@ const BlogPost: React.FC = () => {
                 </div>
               </div>
 
-              {/* Comments Section */}
               {showComments && (
                 <div className="mt-6">
-                  <h3 className="text-xl font-semibold text-white mb-4">Comments</h3>
-                  <form onSubmit={handleAddComment} className="mb-6">
+                  <h3 className="text-[16px] font-medium text-ink-text">Comments</h3>
+                  <form onSubmit={handleAddComment} className="mb-6 mt-4">
                     <textarea
                       value={newComment}
                       onChange={(e) => setNewComment(e.target.value)}
-                      placeholder="Add a comment..."
-                      className="w-full px-4 py-2 bg-[rgba(3,0,20,0.8)] border border-[#7042f88b] text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-[#b49bff]"
+                      placeholder="Add a comment"
+                      className="input-field"
                       rows={3}
                     />
-                    <button
-                      type="submit"
-                      className="mt-2 px-4 py-2 bg-[rgba(112,66,248,0.38)] border border-[#7042f88b] text-white rounded-lg hover:bg-[#b49bff]/20 transition-colors"
-                    >
+                    <button type="submit" className="btn btn-secondary btn-nav mt-3">
                       Post Comment
                     </button>
                   </form>
 
-                  <div className="space-y-4">
+                  <div className="space-y-3">
                     {comments.map((comment) => (
-                      <div key={comment.id} className="bg-[rgba(3,0,20,0.8)] border border-[rgba(112,66,248,0.38)] p-4 rounded-lg">
-                        <div className="flex justify-between items-start mb-2">
-                          <span className="font-semibold text-white">{comment.author}</span>
-                          <span className="text-sm text-gray-400">{comment.date}</span>
+                      <div key={comment.id} className="surface-raised p-4">
+                        <div className="mb-2 flex items-start justify-between gap-3">
+                          <span className="text-[14px] font-medium text-ink-text">{comment.author}</span>
+                          <span className="mono-meta">{comment.date}</span>
                         </div>
-                        <p className="text-gray-300">{comment.content}</p>
+                        <p className="text-[14px] text-ink-secondary">{comment.content}</p>
                       </div>
                     ))}
                   </div>
@@ -263,7 +265,7 @@ const BlogPost: React.FC = () => {
           </div>
         </article>
       </div>
-    </motion.div>
+    </div>
   );
 };
 

@@ -4,13 +4,12 @@ const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="w-full bg-transparent text-gray-300 py-12 border-t border-[#2A0E61] z-20 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <p className="text-[15px]">
-            &copy; {currentYear} Mainak Malay Saha. All rights reserved.
-          </p>
-        </div>
+    <footer className="relative z-20 w-full border-t border-[var(--hairline)] py-10">
+      <div className="container flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+        <p className="text-[14px] text-ink-secondary">
+          © {currentYear} Mainak Malay Saha
+        </p>
+        <p className="mono-meta">Backend · Applied AI · Production systems</p>
       </div>
     </footer>
   );

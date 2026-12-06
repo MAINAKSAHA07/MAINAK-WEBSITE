@@ -11,10 +11,9 @@ const Navbar = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // IntersectionObserver for active section highlighting
   useEffect(() => {
     const handleIntersect = (entries: IntersectionObserverEntry[]) => {
-      entries.forEach((entry: IntersectionObserverEntry) => {
+      entries.forEach((entry) => {
         if (entry.isIntersecting) {
           setActiveSection(entry.target.id);
         }
@@ -22,10 +21,10 @@ const Navbar = () => {
     };
     const observer = new window.IntersectionObserver(handleIntersect, {
       root: null,
-      rootMargin: '0px 0px -60% 0px', // Trigger when section is 40% from top
-      threshold: 0.2
+      rootMargin: '0px 0px -60% 0px',
+      threshold: 0.2,
     });
-    sectionIds.forEach(id => {
+    sectionIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) observer.observe(el);
     });
@@ -39,7 +38,7 @@ const Navbar = () => {
     { name: 'Leadership', path: '/#leadership', id: 'leadership' },
     { name: 'Blogs', path: '/blog', id: 'blog' },
     { name: 'Games', path: '/games', id: 'games' },
-    { name: 'Contact', path: '/#contact', id: 'contact' }
+    { name: 'Contact', path: '/#contact', id: 'contact' },
   ];
 
   const handleNavClick = (path: string, e: React.MouseEvent) => {
@@ -49,9 +48,7 @@ const Navbar = () => {
       const targetId = path.substring(2);
       if (location.pathname === '/') {
         const element = document.getElementById(targetId);
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
+        if (element) element.scrollIntoView({ behavior: 'smooth' });
       } else {
         navigate('/', { replace: true });
         const scrollToTarget = () => {
@@ -64,9 +61,7 @@ const Navbar = () => {
         };
         if (!scrollToTarget()) {
           const interval = setInterval(() => {
-            if (scrollToTarget()) {
-              clearInterval(interval);
-            }
+            if (scrollToTarget()) clearInterval(interval);
           }, 100);
           setTimeout(() => clearInterval(interval), 2000);
         }
@@ -75,51 +70,52 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="w-full h-[65px] fixed top-0 shadow-lg shadow-[#2A0E61]/50 bg-[#03001427] backdrop-blur-md z-50">
-      <div className="w-full h-full flex items-center justify-between m-auto px-[10px] md:px-[40px]">
-        {/* Logo + Name */}
-        <Link to="/" className="flex items-center group">
+    <nav className="fixed top-0 z-50 h-14 w-full border-b border-[var(--hairline)] bg-ink-bg/90 backdrop-blur-md">
+      <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-6 md:px-8">
+        <Link to="/" className="flex items-center gap-3">
           <Logo />
-          <span className="hidden md:flex font-bold ml-[10px] text-gray-300 text-xl tracking-tight group-hover:text-white transition-colors">
+          <span className="hidden text-[16px] font-medium tracking-tight text-ink-text sm:inline">
             Mainak Saha
           </span>
         </Link>
 
-        {/* Web Navbar */}
-        <div className="hidden md:flex w-[600px] h-full flex-row items-center justify-between">
-          <div className="flex items-center justify-between w-full h-auto border border-[rgba(112,66,248,0.38)] bg-[rgba(3,0,20,0.37)] px-[20px] py-[10px] rounded-full text-gray-200">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
-                to={link.path}
-                onClick={(e) => handleNavClick(link.path, e)}
-                className={`cursor-pointer hover:text-[rgb(112,66,248)] transition ${activeSection === link.id ? 'text-[#b49bff] font-bold' : ''}`}
-              >
-                {link.name}
-              </Link>
-            ))}
-          </div>
+        <div className="hidden items-center gap-1 md:flex">
+          {navLinks.map((link) => (
+            <Link
+              key={link.name}
+              to={link.path}
+              onClick={(e) => handleNavClick(link.path, e)}
+              className={`rounded-control px-3 py-2 text-[14px] transition-colors duration-150 ease-brand ${
+                activeSection === link.id
+                  ? 'bg-ink-raised text-ink-text'
+                  : 'text-ink-secondary hover:text-ink-text'
+              }`}
+            >
+              {link.name}
+            </Link>
+          ))}
         </div>
 
-        {/* Hamburger Menu */}
         <button
-          className="md:hidden text-white focus:outline-none"
+          className="text-ink-secondary transition-colors hover:text-ink-text md:hidden"
           onClick={() => setIsOpen(!isOpen)}
+          aria-label={isOpen ? 'Close menu' : 'Open menu'}
         >
-          {isOpen ? <X className="w-8 h-8" /> : <Menu className="w-8 h-8" />}
+          {isOpen ? <X className="h-[18px] w-[18px]" strokeWidth={1.5} /> : <Menu className="h-[18px] w-[18px]" strokeWidth={1.5} />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
       {isOpen && (
-        <div className="absolute top-[65px] left-0 w-full bg-[#030014] border-b border-[rgba(112,66,248,0.38)] p-5 flex flex-col items-center text-gray-300 md:hidden z-50">
-          <div className="flex flex-col items-center gap-4 w-full">
+        <div className="border-b border-[var(--hairline)] bg-ink-bg px-6 py-4 md:hidden">
+          <div className="flex flex-col gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.name}
                 to={link.path}
                 onClick={(e) => handleNavClick(link.path, e)}
-                className={`w-full py-3 cursor-pointer hover:text-[rgb(112,66,248)] text-center transition border-b border-[rgba(112,66,248,0.1)] last:border-0 ${activeSection === link.id ? 'text-[#b49bff] font-bold' : ''}`}
+                className={`rounded-control px-3 py-3 text-[14px] ${
+                  activeSection === link.id ? 'bg-ink-raised text-ink-text' : 'text-ink-secondary'
+                }`}
               >
                 {link.name}
               </Link>

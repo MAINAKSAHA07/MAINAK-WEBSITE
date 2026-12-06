@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Mail, Linkedin, Github, Send } from 'lucide-react';
+import { Mail, Linkedin, Github, Send, Phone, Globe } from 'lucide-react';
 import emailjs from '@emailjs/browser';
 import { mainResumePdfHref } from '../constants/resumeUrls';
 
@@ -7,7 +7,7 @@ const Contact = () => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
-    message: ''
+    message: '',
   });
   const [status, setStatus] = useState('');
 
@@ -19,7 +19,6 @@ const Contact = () => {
     const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '8XeqMzGkb4xXmNV1Q';
 
     const templateParams = {
-      // Send multiple formats to gracefully hit any standard email JS template configs
       user_name: formData.name,
       from_name: formData.name,
       name: formData.name,
@@ -32,140 +31,130 @@ const Contact = () => {
 
     emailjs
       .send(serviceID, templateID, templateParams, publicKey)
-      .then((response) => {
-        console.log('Success!', response.status, response.text);
-        setStatus('Message sent successfully!');
-        setFormData({ name: '', email: '', message: '' }); // Reset form
+      .then(() => {
+        setStatus('Message sent');
+        setFormData({ name: '', email: '', message: '' });
       })
-      .catch((error) => {
-        console.error('Failed...', error);
-        setStatus('Failed to send message. Please check console.');
+      .catch(() => {
+        setStatus('Failed to send. Email msaha4@asu.edu instead');
       });
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setFormData({
       ...formData,
-      [e.target.name]: e.target.value
+      [e.target.name]: e.target.value,
     });
   };
 
-  return (
-    <section id="contact" className="py-20 bg-transparent text-white relative z-20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <h2 className="text-3xl font-bold text-center text-white mb-16">Get In Touch</h2>
+  const contacts = [
+    { icon: Mail, label: 'Email', value: 'msaha4@asu.edu', href: 'mailto:msaha4@asu.edu' },
+    { icon: Phone, label: 'Phone', value: '623-414-8522', href: 'tel:623-414-8522' },
+    {
+      icon: Linkedin,
+      label: 'LinkedIn',
+      value: 'linkedin.com/in/mainaksaha08',
+      href: 'https://www.linkedin.com/in/mainaksaha08/',
+    },
+    {
+      icon: Github,
+      label: 'GitHub',
+      value: 'github.com/MAINAKSAHA07',
+      href: 'https://github.com/MAINAKSAHA07',
+    },
+    {
+      icon: Globe,
+      label: 'Website',
+      value: 'mainaksaha.in',
+      href: 'https://mainaksaha.in',
+    },
+  ];
 
-        <div className="grid md:grid-cols-2 gap-12">
+  return (
+    <section id="contact" className="section-padding relative z-20">
+      <div className="container">
+        <h2 className="section-title">Contact</h2>
+        <p className="section-lede">Reach out about roles, collaborations, or products in production.</p>
+
+        <div className="mt-12 grid gap-12 lg:grid-cols-2">
           <div>
-            <h3 className="text-xl font-semibold text-white mb-6">Contact Information</h3>
-            <div className="space-y-4">
-              <div className="flex justify-center space-x-6">
-                <a
-                  href="https://github.com/mainaksaha07"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-200 hover:text-[#b49bff] transition-colors"
-                  aria-label="Visit my GitHub profile"
-                >
-                  <Github className="w-6 h-6" />
-                </a>
-                <a
-                  href="https://www.linkedin.com/in/mainaksaha08/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-gray-200 hover:text-[#b49bff] transition-colors"
-                  aria-label="Visit my LinkedIn profile"
-                >
-                  <Linkedin className="w-6 h-6" />
-                </a>
-                <a
-                  href="mailto:msaha4@asu.edu"
-                  className="text-gray-200 hover:text-[#b49bff] transition-colors"
-                  aria-label="Send me an email"
-                >
-                  <Mail className="w-6 h-6" />
-                </a>
-              </div>
+            <div className="space-y-5">
+              {contacts.map((item) => (
+                <div key={item.label} className="flex items-center gap-4">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-control border border-[var(--hairline)] bg-ink-raised">
+                    <item.icon className="h-[18px] w-[18px] text-ink-muted" strokeWidth={1.5} />
+                  </div>
+                  <div>
+                    <p className="mono-meta">{item.label}</p>
+                    <a href={item.href} target={item.href.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer" className="link-quiet text-[15px]">
+                      {item.value}
+                    </a>
+                  </div>
+                </div>
+              ))}
             </div>
 
-            <div className="mt-12">
-              <h3 className="text-xl font-semibold text-white mb-4">Resume</h3>
-              <p className="text-gray-400 mb-4">
-                Download my resume to learn more about my experience and skills.
-              </p>
+            <div className="mt-10">
+              <p className="text-[15px] text-ink-secondary">Prefer a full CV</p>
               <a
                 href={mainResumePdfHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="button-primary text-center text-white cursor-pointer rounded-lg px-4 py-2 inline-flex items-center justify-center"
+                className="btn btn-secondary btn-nav mt-3"
               >
                 Download Resume
               </a>
             </div>
           </div>
 
-          <div>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-1">
-                  Name
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 bg-[rgba(3,0,20,0.8)] shadow-[0_0_10px_#bf97ff3d] border border-[rgba(112,66,248,0.38)] text-white rounded-md focus:outline-none focus:ring-2 focus:ring-[#b49bff]"
-                  required
-                />
-              </div>
-
-              <div>
-                <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-1">
-                  Email
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="w-full px-4 py-2 bg-[rgba(3,0,20,0.8)] shadow-[0_0_10px_#bf97ff3d] border border-[rgba(112,66,248,0.38)] text-white rounded-md focus:outline-none focus:ring-2 focus:ring-[#b49bff]"
-                  required
-                />
-              </div>
-
-              <div>
-                <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-1">
-                  Message
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  value={formData.message}
-                  onChange={handleChange}
-                  rows={4}
-                  className="w-full px-4 py-2 bg-[rgba(3,0,20,0.8)] shadow-[0_0_10px_#bf97ff3d] border border-[rgba(112,66,248,0.38)] text-white rounded-md focus:outline-none focus:ring-2 focus:ring-[#b49bff]"
-                  required
-                ></textarea>
-              </div>
-
-              <button
-                type="submit"
-                className="button-primary flex items-center justify-center px-6 py-3 text-white rounded-lg transition-colors w-full sm:w-auto mt-4"
-              >
-                <Send className="w-5 h-5 mr-2" />
-                Send Message
-              </button>
-            </form>
-
-            {status && (
-              <p className="mt-4 text-sm text-gray-300">
-                {status}
-              </p>
-            )}
-          </div>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div>
+              <label htmlFor="name" className="mb-2 block text-[13px] text-ink-secondary">
+                Name
+              </label>
+              <input
+                type="text"
+                id="name"
+                name="name"
+                value={formData.name}
+                onChange={handleChange}
+                className="input-field"
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="email" className="mb-2 block text-[13px] text-ink-secondary">
+                Email
+              </label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                className="input-field"
+                required
+              />
+            </div>
+            <div>
+              <label htmlFor="message" className="mb-2 block text-[13px] text-ink-secondary">
+                Message
+              </label>
+              <textarea
+                id="message"
+                name="message"
+                value={formData.message}
+                onChange={handleChange}
+                className="input-field"
+                required
+              />
+            </div>
+            <button type="submit" className="btn btn-primary">
+              <Send className="h-4 w-4" strokeWidth={1.5} />
+              Send Message
+            </button>
+            {status && <p className="text-[14px] text-ink-secondary">{status}</p>}
+          </form>
         </div>
       </div>
     </section>

@@ -354,14 +354,14 @@ const StackGame: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen w-full bg-slate-900 text-white flex flex-col items-center justify-center relative">
-      <div className="absolute top-6 left-6 z-20">
+    <div className="relative flex min-h-screen w-full flex-col items-center justify-center bg-ink-bg text-ink-text">
+      <div className="absolute left-6 top-6 z-20 pt-14">
         <Link
           to="/games"
-          className="inline-flex items-center text-white/80 hover:text-white transition-colors"
+          className="link-quiet inline-flex items-center gap-2 text-[14px]"
         >
-          <ArrowLeft className="w-4 h-4 mr-2" />
-          Back to Games
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
+          Games
         </Link>
       </div>
       <div id="container">

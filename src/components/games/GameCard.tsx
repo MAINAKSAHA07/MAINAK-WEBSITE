@@ -11,27 +11,23 @@ interface GameCardProps {
 
 const GameCard: React.FC<GameCardProps> = ({ title, description, image, path }) => {
   return (
-    <div className="bg-white dark:bg-slate-800 rounded-xl shadow-lg overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1">
-      <div className="relative h-48 overflow-hidden">
-        <img
-          src={image}
-          alt={title}
-          className="w-full h-full object-cover transform hover:scale-110 transition-transform duration-500"
-        />
+    <div className="surface overflow-hidden transition-colors duration-150 ease-brand hover:bg-ink-raised">
+      <div className="relative h-44 overflow-hidden border-b border-[var(--hairline)] bg-ink-deep">
+        <img src={image} alt="" className="h-full w-full object-cover opacity-90" />
       </div>
-      <div className="p-6">
-        <h3 className="text-xl font-semibold text-slate-800 dark:text-white mb-2">{title}</h3>
-        <p className="text-slate-600 dark:text-slate-300 mb-4">{description}</p>
+      <div className="p-5">
+        <h3 className="text-[17px] font-medium text-ink-text">{title}</h3>
+        <p className="mt-2 text-[13px] leading-5 text-ink-secondary">{description}</p>
         <Link
           to={path}
-          className="inline-flex items-center text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 transition-colors"
+          className="mt-4 inline-flex items-center gap-2 text-[13px] text-ink-secondary transition-colors hover:text-ink-text"
         >
-          Play Game
-          <ArrowRight className="w-4 h-4 ml-2" />
+          Play
+          <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
         </Link>
       </div>
     </div>
   );
 };
 
-export default GameCard; 
+export default GameCard;
