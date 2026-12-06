@@ -3,7 +3,7 @@
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
 const CONTACT_TO = process.env.CONTACT_TO; // Mainak's inbox, kept out of the repo
 const CONTACT_FROM = process.env.CONTACT_FROM || 'Mainak Saha <hello@mainaksaha.in>';
-const PUBLIC_EMAIL = process.env.CONTACT_PUBLIC_EMAIL || 'msaha4@asu.edu';
+const PUBLIC_EMAIL = process.env.CONTACT_PUBLIC_EMAIL || 'mainaksaha0807@gmail.com';
 const SITE = 'https://mainaksaha.in';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

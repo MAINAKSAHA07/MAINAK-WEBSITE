@@ -33,7 +33,7 @@ const fallback = (q: string): string => {
   if (/(project|portfolio|built|best)/.test(m))
     return 'Flagship work: [Pestyfi](/work/pestyfi), [Smono](/work/smono), the [AI calling agent](/work/ai-calling-agent), [Rave](/work/rave) ticketing, a [multi-tenant restaurant SaaS](/work/restaurant-saas) and [Adidas sports research](/work/adidas-sports-research).';
   if (/(why|fit|hire)/.test(m))
-    return 'Production backend and AI agent work at Cetana, end-to-end founder shipping as CTO at Smono, plus research depth in sensors, computer vision and LLM evaluation. Next step: the [résumé](/assets/MAINAKSAHA.pdf), or email msaha4@asu.edu.';
+    return 'Production backend and AI agent work at Cetana, end-to-end founder shipping as CTO at Smono, plus research depth in sensors, computer vision and LLM evaluation. Next step: the [résumé](/assets/MAINAKSAHA.pdf), or email mainaksaha0807@gmail.com.';
   if (/(experience|work|job|cetana|role|now)/.test(m))
     return 'Mainak is a Backend Engineer at Cetana: multi-tenant APIs and AI agent systems with NestJS, TypeScript, Prisma, FastAPI, Redis and Docker. Before that he was Co-Founder & CTO at Smono.';
   if (/(education|degree|asu|school)/.test(m)) return trainingData.education.graduate;

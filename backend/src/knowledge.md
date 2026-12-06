@@ -1,7 +1,7 @@
 # Knowledge base (generated from the site; do not edit by hand)
 
 ## Contact
-- Email: msaha4@asu.edu
+- Email: mainaksaha0807@gmail.com
 - LinkedIn: https://www.linkedin.com/in/mainaksaha08/
 - GitHub: https://github.com/MAINAKSAHA07
 - GitScore 90/100 across 68 repos: https://githired.tech/developer/MAINAKSAHA07
@@ -10,44 +10,50 @@
 
 ## Experience (newest first)
 ### Backend Engineer, Cetana, US (Sep 2026 – Present) (current role)
-Backend, AI agent and cloud work on client and internal platforms, from health care to professional services.
-- Health-benefits client: built an AI care-navigation assistant on Amazon Bedrock AgentCore with FastAPI and React, plus its AWS platform (Terraform, EKS, Argo CD GitOps) and a privacy-safe analytics console.
-- AI agent orchestration: GitHub work items run by Claude Code agents in Docker containers, on an event-sourced hexagonal architecture with full simulation tests.
-- Commercial and workforce risk engine where deterministic Python owns every number and the LLM only narrates cited facts (439 tests, 42 architecture checks).
-- Client builds across NestJS, Prisma, FastAPI and PostgreSQL: an HOA portal with Plaid/Moov payments, plain-English analytics over ClickHouse, a privacy-first autism activity monitor and a self-service deployment assistant.
+AI agent platforms, multi-tenant APIs, payment integrations and the AWS and GCP infrastructure under them, for clients and internal products.
+- Built a member-facing AI care-navigation assistant for a US health-benefits client on Amazon Bedrock AgentCore (Strands, seven MCP tools) with FastAPI and React, plus a privacy-safe staff console with 45 metrics.
+- Took that platform from code handoff and an empty AWS account to production in 9 days (Terraform, private EKS, RDS, Keycloak, SES, GitHub Actions, Argo CD), running at about $11 a month against a $390 estimate.
+- Owned an AI agent orchestration platform running Claude Code agents in Docker on GitHub work items, with event sourcing, multi-user OAuth, LLM spending budgets and human approval gates.
+- Led a 4-person team on a privacy-first family and clinician app (React, Capacitor iOS/Android, FastAPI video scoring, Supabase RLS consent sharing): 38/46 planned capabilities and 45/45 passing end-to-end tests by the pilot deadline.
+- Took a multi-tenant financial risk platform to production on GCP Cloud Run, added rate limiting and fixed a critical cross-tenant data isolation vulnerability (439 tests, 42 architecture checks).
+- Rebuilt an enterprise AI security gateway control plane in React and D3, built an OpenAI-compatible proxy, and led the security QA that set the release verdict.
 
 ### Co-Founder & CTO, Smono.app (Apr 2026 – Sep 2026)
 Architected and shipped the full product across web and mobile, with AI personalization.
 - React/TypeScript + PocketBase product live in 9 languages with country-aware pricing across 30 countries.
-- Server-side AI proxy with rate limiting, caching and graceful fallback: keys never touch the client.
-- Behavioral learning and belief tracking that measure change across a 30-day program.
+- Server-side AI proxy with per-user rate limiting, caching and graceful fallback, so API keys never reach the client.
+- Behavioral learning engine, belief tracking across a 30-day program, an RBAC backoffice and a git-versioned AI knowledge base.
 
-### Backend Developer, Supatrack (Feb 2026 – May 2026)
-First backend engineer on a live fitness-coaching platform.
+### Backend Developer (Contract), Supatrack (Feb 2026 – May 2026)
+First backend engineer on a live consumer nutrition and coaching app.
 - Owned FastAPI, PostgreSQL and AWS services from architecture through deployment.
-- AI nutrition pipelines with OpenAI and external APIs for automated meal logging.
-- WebSocket services for live coach–client chat and notifications.
+- AI food-logging pipelines with OpenAI and FatSecret that parse meals from images, voice and text.
+- Real-time WebSocket chat, notifications and coach sessions; shipped subscriptions and analytics with the Flutter team.
 
 ### Graduate Research Assistant, Adidas project, Arizona State University (May 2025 – Aug 2026)
 Real-time sports tech: sensor streaming, computer vision and closed-loop feedback.
-- 500 Hz dual-device sensor streaming (ESP32 + iOS) with sync, visualization and haptics.
-- Swift + OpenCV detection stack for live and recorded training feedback.
-- End-to-end AI emotion platform with FastAPI, AWS, PostgreSQL and React.
+- As solo engineer, shipped a real-time iOS computer vision app (Swift, SwiftUI, AVFoundation, OpenCV) giving athletes instant feedback from live and recorded video.
+- FFT-based ball tracking and contour/color pipelines with HSV tuning, temporal consistency and confidence scoring.
+- Bee Data Logger: 500 Hz FSR data from two ESP32 loggers over CoreBluetooth, with impact and zone detection, haptics and a HUD.
 
 ### Software Engineer, LLM Evaluation, AfterQuery Experts (Aug 2025 – Dec 2025)
 High-throughput evaluation infrastructure for frontier LLM agent workflows.
+- Adversarial multi-step Unix and infrastructure tasks (Terminal Bench) to evaluate frontier LLM agents.
 - Distributed evaluation runs with CI-integrated testing and observability.
-- Adversarial multi-step Unix and infrastructure scenarios for agent reliability.
 
 ### Graduate Research Associate, ASU TEAL Lab (Aug 2025 – Oct 2025)
 Interactive haptics research tooling for human-subjects studies.
-- Audio-Vibration Rating Explorer across 1,000+ sounds and 4,000+ ratings.
+- Audio-Vibration Rating Explorer (React, D3.js) mapping 4 vibration designs to 1,000+ sounds and 4,000+ ratings.
 - Real-time audio-to-vibration mapping with WaveSurfer.js, hosted on AWS EC2.
+
+### Data Engineering Intern, Looqup.AI (Mar 2025 – Apr 2025)
+Revenue forecasting for merchants.
+- Per-merchant revenue forecasts (Holt-Winters, SARIMA) with Azure feature engineering and Docker.
 
 ### Full Stack Developer, The Language Network (Aug 2021 – Dec 2022)
 Built and scaled the core edtech platform.
-- Full-stack LMS in React, Node.js and MongoDB with third-party integrations.
-- SEO and analytics work that lifted search visibility and organic traffic.
+- Built the web platform and LMS from scratch (React, Node.js, MongoDB) with 5+ third-party integrations.
+- Raised search visibility 60% through SEO, put 10+ keywords on the first page and lifted traffic 50%.
 
 ## Case studies (each has its own page)
 ### AI Care Navigation Assistant for a Health-Benefits Client, page [/work/ai-care-navigation](/work/ai-care-navigation)
@@ -69,6 +75,7 @@ Built and scaled the core edtech platform.
   - Every action writes an event to a transactional outbox (31 event types) that is delivered to S3. The analytics aggregator reads it read-only and stores counts only.
   - AWS in Terraform: EKS, ALB, RDS, ECR, KMS and External Secrets. Argo CD GitOps with Image Updater promotes builds through dev, stage and prod.
   - Security Hub controls handled in Terraform rather than by hand, and a 13-stage setup guide with an architecture and cost review handed to the client.
+  - From code handoff and an empty AWS account to production in 9 days, running at about $11 a month against a $390 estimate.
 
 ### AI Agent Orchestration Platform, page [/work/agent-orchestration-platform](/work/agent-orchestration-platform)
 - Kind: Internal platform · Cetana
@@ -81,7 +88,8 @@ Built and scaled the core edtech platform.
   - Workflow engine that moves GitHub work items through pipeline stages to specialized agents.
   - Containerized agent execution with Claude Code, isolated per run.
   - Event-sourced audit trail of every workflow step, with web API, CLI, WebSocket and webhook entry points.
-  - Web UI for configuration, with settings stored in the database instead of files.
+  - Multi-user OAuth, real-time controls, LLM spending budgets and human approval gates, so a team can trust agents with real repositories.
+  - Web UI for configuration, with settings stored in the database instead of files. Delivered the first full end-to-end run for the CTO demo.
   - Simulation adapters (in-memory GitHub, Docker and agent) so full workflows run end to end in tests.
 - Architecture:
   - Hexagonal (ports and adapters): pure domain models, ports such as ITicketSystem, ICodingAgent and IContainer, and adapters for GitHub, Docker and Claude Code.
@@ -196,10 +204,11 @@ Built and scaled the core edtech platform.
 - Links: [BounceBackTrainer code](https://github.com/MAINAKSAHA07/Bounceapp), [Bee Data Logger code](https://github.com/MAINAKSAHA07/volleyball-app)
 
 ## Client work at Cetana (listed at /#work; client names are withheld, never guess them)
-- Commercial and workforce risk engine: Operating platform for professional-services firms that ties contracts (MSAs, SOWs, rate cards) to capacity, timesheets and actuals. Deterministic Python owns every financial number; the LLM only narrates cited facts and fails closed. 439 automated tests and 42 architecture checks, enforced by AST analysis on every build. Stack: FastAPI, Next.js, Supabase, PostgreSQL, Terraform, Cloud Run.
-- Natural-language analytics: Plain-English questions over 68 ClickHouse models: a FastAPI service plans the query with GPT-4o-mini, runs it through the Wren semantic layer and streams a narrated answer, with a DuckDB fallback. Stack: FastAPI, Wren Engine, ClickHouse, OpenAI, EC2.
+- Commercial and workforce risk engine: Multi-tenant platform for professional-services firms that ties contracts (MSAs, SOWs, rate cards) to capacity, timesheets and actuals, taken to production on GCP Cloud Run. Deterministic Python owns every financial number; the LLM only narrates cited facts. Added rate limiting and fixed a critical cross-tenant isolation flaw. 439 tests, 42 architecture checks. Stack: FastAPI, Next.js, Supabase, PostgreSQL, Terraform, Cloud Run.
+- Natural-language analytics: Built in one week: plain-English questions over a 68-model ClickHouse warehouse. A FastAPI service plans the query with GPT-4o-mini, runs it through the Wren semantic layer and streams a narrated answer, with a DuckDB fallback. Stack: FastAPI, Wren Engine, ClickHouse, OpenAI, EC2.
 - HOA community portal: Portal for homeowners and boards plus a platform admin console on one shared API: dues payments through Plaid and Moov, Google sign-in and Gmail, a Gemini assistant and WhatsApp messaging. Stack: NestJS, TypeORM, PostgreSQL, React, Plaid, Supabase.
-- Privacy-first autism activity monitor: Families record on their own device; clips are scored after capture by an X-CLIP few-shot action-detection service, and families decide what clinicians can see through grant-scoped rows. An earlier prototype classified three behavioral states from body landmarks at about 29 FPS. Stack: FastAPI, X-CLIP, Supabase RLS, React, Backblaze B2.
+- Privacy-first family and clinician app: Led a 4-person team to a pilot deadline. Families record on their own device (React + Capacitor for iOS and Android); clips are scored after capture by a FastAPI X-CLIP action-detection service, and families decide what clinicians see through consent-based Supabase RLS sharing. 38/46 planned capabilities, 45/45 end-to-end tests passing. Stack: React, Capacitor, FastAPI, X-CLIP, Supabase RLS.
+- Enterprise AI security gateway: Rebuilt the control plane in React and D3 and built an OpenAI-compatible proxy. Led the security QA that found release blockers (a streaming bypass, a ReDoS vulnerability, authentication off by default) and set the release-readiness verdict. Stack: React, D3.js, OpenAI API, Security QA.
 - Portfolio and project operations platform: Portfolios, projects, capacity, financials, RAID logs and people operations for services teams, in one NestJS and React monorepo. Stack: NestJS, Prisma, Supabase Auth, React, MUI.
 - Self-service deployment assistant: Browser-guided installer that clients run locally: verified release download (SHA-256), preflight, install, validation, an evidence bundle and rollback. Privileged steps go through a root helper that accepts only five commands. Stack: Python, Streamlit, nginx, GKE.
 
@@ -223,17 +232,20 @@ Built and scaled the core edtech platform.
 
 ## Skills
 - Languages: TypeScript, Python, JavaScript, Swift, C++, SQL
-- Backend & AI: NestJS, FastAPI, Node.js, Prisma, OpenAI, PyTorch
-- Data & Cloud: PostgreSQL, Redis, Elasticsearch, Docker, AWS, GitHub Actions
-- Product: React, Next.js, WebSockets, CI/CD, Observability, RBAC
+- Backend: FastAPI, NestJS, Node.js, Prisma, SQLAlchemy, Celery, WebSockets
+- AI & ML: OpenAI, Bedrock AgentCore, Claude Code, MCP, LLM evaluation, PyTorch, OpenCV
+- Data: PostgreSQL, Redis, Elasticsearch, ClickHouse, Supabase, MongoDB
+- Cloud & DevOps: AWS (EKS, RDS, S3), GCP (Cloud Run, GKE), Terraform, Docker, Argo CD, GitHub Actions
+- Frontend & mobile: React, Next.js, Tailwind CSS, D3.js, SwiftUI, Capacitor
 
 ## Education
-- M.S. Robotics & Autonomous Systems (AI), Arizona State University, GPA 3.80 (2024 – 2026)
-- B.E. Computer Engineering, Terna Engineering College, Mumbai University, GPA 3.3 (2020 – 2024)
+- M.S. Robotics & Autonomous Systems (AI), Arizona State University, GPA 3.80 (2024 – May 2026)
+- B.E. Computer Engineering, Terna Engineering College, Mumbai University, GPA 3.3 (2020 – Jun 2024)
 
 ## Leadership
 - Entrepreneurship Cell Secretary, Terna Engineering College: Ran startup competitions and workshops with 500+ participants, mentored student founders and led a team of 150+ volunteers.
 - McKinsey.org Forward Program, McKinsey & Company: Structured problem-solving, communication and a digital toolkit for the future of work.
+- Adobe Student Ambassador, Arizona State University: Student ambassador for Adobe at ASU (2025 – 2026).
 
 ## Blog posts (on /blog)
 - [The Visa Barrier: Why International Students Struggle to Find Jobs in the US](/blog/the-visa-barrier-why-international-students-struggle-to-find-jobs-in-the-us) (Career, May 15, 2024): Exploring the challenges international students face in the US job market due to visa restrictions, and why STEM graduates with OPT extensions deserve more opportunities.
@@ -259,14 +271,14 @@ Built and scaled the core edtech platform.
 - Q: Who is Mainak Saha?
   A: Mainak Saha is a backend and applied-AI engineer at Cetana in the US. He builds multi-tenant APIs, AI agent systems and the cloud infrastructure under them, and holds an M.S. in Robotics and Autonomous Systems (AI) from Arizona State University.
 - Q: What does Mainak Saha work on at Cetana?
-  A: At Cetana he builds client and internal platforms: an AI care-navigation assistant for a health-benefits company on Amazon Bedrock AgentCore with its AWS platform (Terraform, EKS, Argo CD), an AI agent orchestration platform that runs Claude Code agents in containers, and a commercial and workforce risk engine with deterministic finance logic.
+  A: At Cetana he builds client and internal platforms: an AI care-navigation assistant for a health-benefits company on Amazon Bedrock AgentCore, whose AWS platform he took from an empty account to production in 9 days; an AI agent orchestration platform that runs Claude Code agents in containers; a multi-tenant financial risk platform on GCP; and a privacy-first family and clinician app, where he led a 4-person team.
 - Q: What is his tech stack?
-  A: TypeScript and Python first: NestJS, FastAPI, Node.js and Prisma on the backend; PostgreSQL, Redis and Elasticsearch for data; Docker, AWS, Terraform and GitHub Actions for delivery; React and Next.js on the front end; and OpenAI, Amazon Bedrock and PyTorch for AI work.
+  A: TypeScript and Python first: FastAPI, NestJS, Node.js and Prisma on the backend; PostgreSQL, Redis, Elasticsearch and ClickHouse for data; AWS (EKS, RDS), GCP (Cloud Run, GKE), Terraform, Docker and Argo CD for delivery; React, Next.js and SwiftUI on the front end; and OpenAI, Amazon Bedrock AgentCore, Claude Code and MCP for AI work.
 - Q: What AI systems has he built?
   A: An AI care-navigation assistant with seven MCP business tools and safety screening, an agent orchestration platform for coding agents, an autonomous AI calling agent on FastAPI, Twilio and the OpenAI Realtime API, plain-English analytics over ClickHouse, and LLM evaluation infrastructure at AfterQuery.
 - Q: Is Mainak Saha open to new roles?
   A: Yes. He is open to backend, applied-AI and forward-deployed engineering roles in San Francisco, New York or remote, and to interesting product work.
 - Q: How can I contact Mainak Saha?
-  A: Email msaha4@asu.edu, use the contact form at mainaksaha.in, or message him on LinkedIn at linkedin.com/in/mainaksaha08. His code is on GitHub at github.com/MAINAKSAHA07.
+  A: Email mainaksaha0807@gmail.com, use the contact form at mainaksaha.in, or message him on LinkedIn at linkedin.com/in/mainaksaha08. His code is on GitHub at github.com/MAINAKSAHA07.
 - Q: Where did Mainak Saha study?
-  A: He earned an M.S. in Robotics and Autonomous Systems (AI) at Arizona State University (2024 to 2026, GPA 3.80) and a B.E. in Computer Engineering from Terna Engineering College, Mumbai University (2020 to 2024).
+  A: He earned an M.S. in Robotics and Autonomous Systems (Artificial Intelligence) at Arizona State University (May 2026, GPA 3.80) and a B.E. in Computer Engineering from Terna Engineering College, Mumbai University (June 2024).

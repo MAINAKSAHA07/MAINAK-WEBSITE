@@ -3,7 +3,7 @@ export const trainingData = {
     name: 'Mainak Malay Saha',
     title: 'Backend Engineer · Applied AI',
     location: 'Tempe, AZ / open to SF, NYC, remote',
-    email: 'msaha4@asu.edu',
+    email: 'mainaksaha0807@gmail.com',
     phone: '623-414-8522',
     website: 'https://mainaksaha.in',
     github: 'https://github.com/MAINAKSAHA07',

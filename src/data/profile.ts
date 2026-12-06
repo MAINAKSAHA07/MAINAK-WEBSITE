@@ -1,7 +1,7 @@
 import type { Pastel } from './projects';
 
 export const links = {
-  email: 'msaha4@asu.edu',
+  email: 'mainaksaha0807@gmail.com',
   phone: '623-414-8522',
   linkedin: 'https://www.linkedin.com/in/mainaksaha08/',
   github: 'https://github.com/MAINAKSAHA07',
@@ -26,12 +26,14 @@ export const experience: Role[] = [
     period: 'Sep 2026 – Present',
     current: true,
     color: 'mint',
-    summary: 'Backend, AI agent and cloud work on client and internal platforms, from health care to professional services.',
+    summary: 'AI agent platforms, multi-tenant APIs, payment integrations and the AWS and GCP infrastructure under them, for clients and internal products.',
     points: [
-      'Health-benefits client: built an AI care-navigation assistant on Amazon Bedrock AgentCore with FastAPI and React, plus its AWS platform (Terraform, EKS, Argo CD GitOps) and a privacy-safe analytics console.',
-      'AI agent orchestration: GitHub work items run by Claude Code agents in Docker containers, on an event-sourced hexagonal architecture with full simulation tests.',
-      'Commercial and workforce risk engine where deterministic Python owns every number and the LLM only narrates cited facts (439 tests, 42 architecture checks).',
-      'Client builds across NestJS, Prisma, FastAPI and PostgreSQL: an HOA portal with Plaid/Moov payments, plain-English analytics over ClickHouse, a privacy-first autism activity monitor and a self-service deployment assistant.',
+      'Built a member-facing AI care-navigation assistant for a US health-benefits client on Amazon Bedrock AgentCore (Strands, seven MCP tools) with FastAPI and React, plus a privacy-safe staff console with 45 metrics.',
+      'Took that platform from code handoff and an empty AWS account to production in 9 days (Terraform, private EKS, RDS, Keycloak, SES, GitHub Actions, Argo CD), running at about $11 a month against a $390 estimate.',
+      'Owned an AI agent orchestration platform running Claude Code agents in Docker on GitHub work items, with event sourcing, multi-user OAuth, LLM spending budgets and human approval gates.',
+      'Led a 4-person team on a privacy-first family and clinician app (React, Capacitor iOS/Android, FastAPI video scoring, Supabase RLS consent sharing): 38/46 planned capabilities and 45/45 passing end-to-end tests by the pilot deadline.',
+      'Took a multi-tenant financial risk platform to production on GCP Cloud Run, added rate limiting and fixed a critical cross-tenant data isolation vulnerability (439 tests, 42 architecture checks).',
+      'Rebuilt an enterprise AI security gateway control plane in React and D3, built an OpenAI-compatible proxy, and led the security QA that set the release verdict.',
     ],
   },
   {
@@ -42,20 +44,20 @@ export const experience: Role[] = [
     summary: 'Architected and shipped the full product across web and mobile, with AI personalization.',
     points: [
       'React/TypeScript + PocketBase product live in 9 languages with country-aware pricing across 30 countries.',
-      'Server-side AI proxy with rate limiting, caching and graceful fallback: keys never touch the client.',
-      'Behavioral learning and belief tracking that measure change across a 30-day program.',
+      'Server-side AI proxy with per-user rate limiting, caching and graceful fallback, so API keys never reach the client.',
+      'Behavioral learning engine, belief tracking across a 30-day program, an RBAC backoffice and a git-versioned AI knowledge base.',
     ],
   },
   {
-    role: 'Backend Developer',
+    role: 'Backend Developer (Contract)',
     company: 'Supatrack',
     period: 'Feb 2026 – May 2026',
     color: 'peach',
-    summary: 'First backend engineer on a live fitness-coaching platform.',
+    summary: 'First backend engineer on a live consumer nutrition and coaching app.',
     points: [
       'Owned FastAPI, PostgreSQL and AWS services from architecture through deployment.',
-      'AI nutrition pipelines with OpenAI and external APIs for automated meal logging.',
-      'WebSocket services for live coach–client chat and notifications.',
+      'AI food-logging pipelines with OpenAI and FatSecret that parse meals from images, voice and text.',
+      'Real-time WebSocket chat, notifications and coach sessions; shipped subscriptions and analytics with the Flutter team.',
     ],
   },
   {
@@ -65,9 +67,9 @@ export const experience: Role[] = [
     color: 'sky',
     summary: 'Real-time sports tech: sensor streaming, computer vision and closed-loop feedback.',
     points: [
-      '500 Hz dual-device sensor streaming (ESP32 + iOS) with sync, visualization and haptics.',
-      'Swift + OpenCV detection stack for live and recorded training feedback.',
-      'End-to-end AI emotion platform with FastAPI, AWS, PostgreSQL and React.',
+      'As solo engineer, shipped a real-time iOS computer vision app (Swift, SwiftUI, AVFoundation, OpenCV) giving athletes instant feedback from live and recorded video.',
+      'FFT-based ball tracking and contour/color pipelines with HSV tuning, temporal consistency and confidence scoring.',
+      'Bee Data Logger: 500 Hz FSR data from two ESP32 loggers over CoreBluetooth, with impact and zone detection, haptics and a HUD.',
     ],
   },
   {
@@ -77,8 +79,8 @@ export const experience: Role[] = [
     color: 'lavender',
     summary: 'High-throughput evaluation infrastructure for frontier LLM agent workflows.',
     points: [
+      'Adversarial multi-step Unix and infrastructure tasks (Terminal Bench) to evaluate frontier LLM agents.',
       'Distributed evaluation runs with CI-integrated testing and observability.',
-      'Adversarial multi-step Unix and infrastructure scenarios for agent reliability.',
     ],
   },
   {
@@ -88,9 +90,17 @@ export const experience: Role[] = [
     color: 'rose',
     summary: 'Interactive haptics research tooling for human-subjects studies.',
     points: [
-      'Audio-Vibration Rating Explorer across 1,000+ sounds and 4,000+ ratings.',
+      'Audio-Vibration Rating Explorer (React, D3.js) mapping 4 vibration designs to 1,000+ sounds and 4,000+ ratings.',
       'Real-time audio-to-vibration mapping with WaveSurfer.js, hosted on AWS EC2.',
     ],
+  },
+  {
+    role: 'Data Engineering Intern',
+    company: 'Looqup.AI',
+    period: 'Mar 2025 – Apr 2025',
+    color: 'butter',
+    summary: 'Revenue forecasting for merchants.',
+    points: ['Per-merchant revenue forecasts (Holt-Winters, SARIMA) with Azure feature engineering and Docker.'],
   },
   {
     role: 'Full Stack Developer',
@@ -99,8 +109,8 @@ export const experience: Role[] = [
     color: 'mint',
     summary: 'Built and scaled the core edtech platform.',
     points: [
-      'Full-stack LMS in React, Node.js and MongoDB with third-party integrations.',
-      'SEO and analytics work that lifted search visibility and organic traffic.',
+      'Built the web platform and LMS from scratch (React, Node.js, MongoDB) with 5+ third-party integrations.',
+      'Raised search visibility 60% through SEO, put 10+ keywords on the first page and lifted traffic 50%.',
     ],
   },
 ];
@@ -119,6 +129,12 @@ export const leadership = [
     text: 'Structured problem-solving, communication and a digital toolkit for the future of work.',
     href: links.credly,
   },
+  {
+    title: 'Adobe Student Ambassador',
+    org: 'Arizona State University',
+    color: 'sky' as Pastel,
+    text: 'Student ambassador for Adobe at ASU (2025 – 2026).',
+  },
 ];
 
 export const education = [
@@ -126,19 +142,21 @@ export const education = [
     degree: 'M.S. Robotics & Autonomous Systems (AI)',
     school: 'Arizona State University',
     detail: 'GPA 3.80',
-    period: '2024 – 2026',
+    period: '2024 – May 2026',
   },
   {
     degree: 'B.E. Computer Engineering',
     school: 'Terna Engineering College, Mumbai University',
     detail: 'GPA 3.3',
-    period: '2020 – 2024',
+    period: '2020 – Jun 2024',
   },
 ];
 
 export const skillGroups: { label: string; color: Pastel; items: string[] }[] = [
   { label: 'Languages', color: 'lavender', items: ['TypeScript', 'Python', 'JavaScript', 'Swift', 'C++', 'SQL'] },
-  { label: 'Backend & AI', color: 'mint', items: ['NestJS', 'FastAPI', 'Node.js', 'Prisma', 'OpenAI', 'PyTorch'] },
-  { label: 'Data & Cloud', color: 'sky', items: ['PostgreSQL', 'Redis', 'Elasticsearch', 'Docker', 'AWS', 'GitHub Actions'] },
-  { label: 'Product', color: 'peach', items: ['React', 'Next.js', 'WebSockets', 'CI/CD', 'Observability', 'RBAC'] },
+  { label: 'Backend', color: 'mint', items: ['FastAPI', 'NestJS', 'Node.js', 'Prisma', 'SQLAlchemy', 'Celery', 'WebSockets'] },
+  { label: 'AI & ML', color: 'butter', items: ['OpenAI', 'Bedrock AgentCore', 'Claude Code', 'MCP', 'LLM evaluation', 'PyTorch', 'OpenCV'] },
+  { label: 'Data', color: 'rose', items: ['PostgreSQL', 'Redis', 'Elasticsearch', 'ClickHouse', 'Supabase', 'MongoDB'] },
+  { label: 'Cloud & DevOps', color: 'sky', items: ['AWS (EKS, RDS, S3)', 'GCP (Cloud Run, GKE)', 'Terraform', 'Docker', 'Argo CD', 'GitHub Actions'] },
+  { label: 'Frontend & mobile', color: 'peach', items: ['React', 'Next.js', 'Tailwind CSS', 'D3.js', 'SwiftUI', 'Capacitor'] },
 ];

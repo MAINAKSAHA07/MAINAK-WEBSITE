@@ -64,6 +64,7 @@ export const caseStudies: CaseStudy[] = [
       'Every action writes an event to a transactional outbox (31 event types) that is delivered to S3. The analytics aggregator reads it read-only and stores counts only.',
       'AWS in Terraform: EKS, ALB, RDS, ECR, KMS and External Secrets. Argo CD GitOps with Image Updater promotes builds through dev, stage and prod.',
       'Security Hub controls handled in Terraform rather than by hand, and a 13-stage setup guide with an architecture and cost review handed to the client.',
+      'From code handoff and an empty AWS account to production in 9 days, running at about $11 a month against a $390 estimate.',
     ],
     stack: ['FastAPI', 'Bedrock AgentCore', 'React', 'Terraform', 'EKS', 'Argo CD', 'PostgreSQL', 'Keycloak'],
     links: [],
@@ -85,7 +86,8 @@ export const caseStudies: CaseStudy[] = [
       'Workflow engine that moves GitHub work items through pipeline stages to specialized agents.',
       'Containerized agent execution with Claude Code, isolated per run.',
       'Event-sourced audit trail of every workflow step, with web API, CLI, WebSocket and webhook entry points.',
-      'Web UI for configuration, with settings stored in the database instead of files.',
+      'Multi-user OAuth, real-time controls, LLM spending budgets and human approval gates, so a team can trust agents with real repositories.',
+      'Web UI for configuration, with settings stored in the database instead of files. Delivered the first full end-to-end run for the CTO demo.',
       'Simulation adapters (in-memory GitHub, Docker and agent) so full workflows run end to end in tests.',
     ],
     architecture: [
@@ -276,14 +278,14 @@ export const clientWork: ArchiveProject[] = [
   {
     title: 'Commercial and workforce risk engine',
     description:
-      'Operating platform for professional-services firms that ties contracts (MSAs, SOWs, rate cards) to capacity, timesheets and actuals. Deterministic Python owns every financial number; the LLM only narrates cited facts and fails closed. 439 automated tests and 42 architecture checks, enforced by AST analysis on every build.',
+      'Multi-tenant platform for professional-services firms that ties contracts (MSAs, SOWs, rate cards) to capacity, timesheets and actuals, taken to production on GCP Cloud Run. Deterministic Python owns every financial number; the LLM only narrates cited facts. Added rate limiting and fixed a critical cross-tenant isolation flaw. 439 tests, 42 architecture checks.',
     tags: ['FastAPI', 'Next.js', 'Supabase', 'PostgreSQL', 'Terraform', 'Cloud Run'],
     links: [],
   },
   {
     title: 'Natural-language analytics',
     description:
-      'Plain-English questions over 68 ClickHouse models: a FastAPI service plans the query with GPT-4o-mini, runs it through the Wren semantic layer and streams a narrated answer, with a DuckDB fallback.',
+      'Built in one week: plain-English questions over a 68-model ClickHouse warehouse. A FastAPI service plans the query with GPT-4o-mini, runs it through the Wren semantic layer and streams a narrated answer, with a DuckDB fallback.',
     tags: ['FastAPI', 'Wren Engine', 'ClickHouse', 'OpenAI', 'EC2'],
     links: [],
   },
@@ -295,10 +297,17 @@ export const clientWork: ArchiveProject[] = [
     links: [],
   },
   {
-    title: 'Privacy-first autism activity monitor',
+    title: 'Privacy-first family and clinician app',
     description:
-      'Families record on their own device; clips are scored after capture by an X-CLIP few-shot action-detection service, and families decide what clinicians can see through grant-scoped rows. An earlier prototype classified three behavioral states from body landmarks at about 29 FPS.',
-    tags: ['FastAPI', 'X-CLIP', 'Supabase RLS', 'React', 'Backblaze B2'],
+      'Led a 4-person team to a pilot deadline. Families record on their own device (React + Capacitor for iOS and Android); clips are scored after capture by a FastAPI X-CLIP action-detection service, and families decide what clinicians see through consent-based Supabase RLS sharing. 38/46 planned capabilities, 45/45 end-to-end tests passing.',
+    tags: ['React', 'Capacitor', 'FastAPI', 'X-CLIP', 'Supabase RLS'],
+    links: [],
+  },
+  {
+    title: 'Enterprise AI security gateway',
+    description:
+      'Rebuilt the control plane in React and D3 and built an OpenAI-compatible proxy. Led the security QA that found release blockers (a streaming bypass, a ReDoS vulnerability, authentication off by default) and set the release-readiness verdict.',
+    tags: ['React', 'D3.js', 'OpenAI API', 'Security QA'],
     links: [],
   },
   {

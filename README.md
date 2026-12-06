@@ -51,7 +51,7 @@ This project is licensed under the MIT License. See the [LICENSE](LICENSE) file 
 
 Feel free to reach out to me for any inquiries or collaborations:
 
-- **Email**: msaha4@asu.edu
+- **Email**: mainaksaha0807@gmail.com
 - **LinkedIn**:https://www.linkedin.com/in/mainaksaha08/
 - **GitHub**: [MAINAKSAHA07](https://github.com/MAINAKSAHA07)
 
