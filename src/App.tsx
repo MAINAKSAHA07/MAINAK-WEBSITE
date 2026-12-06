@@ -7,6 +7,7 @@ import Experience from './components/Experience';
 import About from './components/About';
 import Blog from './components/Blog';
 import Contact from './components/Contact';
+import Faq from './components/Faq';
 import Footer from './components/Footer';
 import ChatBot from './components/ChatBot';
 import ScrollManager from './components/ScrollManager';
@@ -26,6 +27,7 @@ const Home = () => (
     <Experience />
     <About />
     <Blog />
+    <Faq />
     <Contact />
   </>
 );

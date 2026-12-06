@@ -8,6 +8,7 @@
     "knowledge": "node --experimental-strip-types --no-warnings scripts/build-knowledge.ts",
     "prebuild": "npm run knowledge",
     "build": "vite build",
+    "postbuild": "node --experimental-strip-types --no-warnings scripts/prerender.ts",
     "lint": "eslint .",
     "preview": "vite preview"
   },

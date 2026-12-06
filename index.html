@@ -4,14 +4,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- seo:start (replaced per page by scripts/prerender.ts after the build) -->
   <title>Mainak Saha · Backend &amp; Applied AI Engineer</title>
   <meta name="description"
-    content="Mainak Saha — backend and applied AI engineer at Cetana. Multi-tenant APIs, AI agent systems and the infrastructure under them. M.S. Robotics & Autonomous Systems (AI), ASU." />
-  <meta name="author" content="Mainak Malay Saha" />
-  <meta property="og:title" content="Mainak Saha · Backend & Applied AI Engineer" />
-  <meta property="og:description" content="Multi-tenant APIs, AI agent systems and production infrastructure." />
-  <meta property="og:image" content="https://mainaksaha.in/mainak.webp" />
-  <meta property="og:type" content="website" />
+    content="Mainak Saha is a backend and applied-AI engineer at Cetana. He builds multi-tenant APIs, AI agent systems and the cloud infrastructure under them. M.S. Robotics & Autonomous Systems (AI), Arizona State University." />
+  <!-- seo:end -->
+  <meta name="author" content="Mainak Saha" />
   <meta name="theme-color" content="#FBF7F0" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#1C1A22" media="(prefers-color-scheme: dark)" />
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -31,9 +29,16 @@
         var saved = localStorage.getItem('theme');
         var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
         if (dark) document.documentElement.classList.add('dark');
+        document.documentElement.classList.add('js');
       } catch (e) {}
     })();
   </script>
+  <style>
+    /* Static copy of the page for crawlers and no-JS visitors. With JS, React replaces it in a moment. */
+    .js #root > .prerender { visibility: hidden; }
+    .prerender { max-width: 760px; margin: 0 auto; padding: 48px 24px; font: 17px/1.65 system-ui, sans-serif; color: #2a2433; }
+    .prerender a { color: #5b4a8a; }
+  </style>
 </head>
 
 <body>

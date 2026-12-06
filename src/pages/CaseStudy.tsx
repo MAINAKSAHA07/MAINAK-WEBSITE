@@ -12,7 +12,7 @@ const CaseStudy = () => {
   const study = caseStudies[index];
 
   useEffect(() => {
-    document.title = study ? `${study.name} · Mainak Saha` : 'Not found · Mainak Saha';
+    document.title = study ? `${study.title} · Mainak Saha` : 'Not found · Mainak Saha';
     return () => {
       document.title = 'Mainak Saha · Backend & Applied AI Engineer';
     };

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { archive, caseStudies, clientWork } from '../src/data/projects.ts';
 import { education, experience, leadership, links, skillGroups } from '../src/data/profile.ts';
 import { blogs } from '../src/data/blogs.ts';
+import { faqs } from '../src/data/faq.ts';
 
 const slugify = (title: string) =>
   title
@@ -85,6 +86,10 @@ out();
 out('## Blog posts (on /blog)');
 const posts = [...blogs].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
 for (const b of posts) out(`- [${b.title}](/blog/${slugify(b.title)}) (${b.category}, ${b.date}): ${b.excerpt}`);
+out();
+
+out('## Quick answers (also shown on the home page at /#faq)');
+for (const f of faqs) out(`- Q: ${f.q}\n  A: ${f.a}`);
 out();
 
 const target = fileURLToPath(new URL('../backend/src/knowledge.md', import.meta.url));
