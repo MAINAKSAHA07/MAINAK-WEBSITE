@@ -1,5 +1,5 @@
 export type Pastel = 'lavender' | 'mint' | 'peach' | 'sky' | 'butter' | 'rose';
-export type CoverMotif = 'calendar' | 'sunrise' | 'waveform' | 'ticket' | 'floorplan' | 'sensor';
+export type CoverMotif = 'calendar' | 'sunrise' | 'waveform' | 'ticket' | 'floorplan' | 'sensor' | 'care' | 'agents';
 
 export interface Link {
   label: string;
@@ -38,6 +38,64 @@ const href = {
 
 /** Text is drawn from the existing project and experience entries on this site. */
 export const caseStudies: CaseStudy[] = [
+  {
+    slug: 'ai-care-navigation',
+    title: 'AI Care Navigation Assistant for a Health-Benefits Client',
+    name: 'AI care navigator',
+    tagline: 'A member-facing AI assistant for a US health-benefits company, from sign-up to a booked nurse callback.',
+    color: 'sky',
+    motif: 'care',
+    kind: 'Client work · Cetana',
+    role: 'Backend, agent and platform engineer at Cetana (client name withheld)',
+    overview:
+      'An AI assistant that helps members of employer health plans with onboarding and specialty care: it checks who they are and what they are covered for, matches providers, estimates costs, reads their documents and books a nurse callback. The agent runs on Amazon Bedrock AgentCore with Claude Haiku. The platform runs on AWS, built with Terraform and deployed through Argo CD.',
+    problem:
+      'Finding specialty care meant phone calls about eligibility, providers, costs and nurses. The client wanted one assistant to handle all of it safely: verify the member, use only approved data, catch urgent symptoms, and never expose protected health information.',
+    built: [
+      'Passwordless sign-up and sign-in (Keycloak magic links sent through Amazon SES) with checks for census identity, adult age, current coverage and four versioned consents.',
+      'Agent runtime on Amazon Bedrock AgentCore: Strands orchestration, seven Gateway/MCP business tools, AgentCore Memory and member context resolved on the server.',
+      'Provider matching, plan-benefit cost estimates, encrypted document uploads with knowledge-base retrieval, and nurse callback booking through Cal.com.',
+      'Red-flag screening in the backend with fixed urgent guidance. Guest chats are rate-limited and can never call member tools.',
+      'Analytics console for staff: 8 sections and 45 defined metrics. Small counts are hidden on the server before they reach the browser, every read goes to an append-only access log, and sign-in is an email link limited to the company domain.',
+      'Imaging hand-off: exam lookup and nearby-center search through an imaging marketplace API, with orders and files passed to the client’s Salesforce.',
+    ],
+    architecture: [
+      'React 19 + TypeScript web app, FastAPI backend (async SQLAlchemy, Alembic, PostgreSQL), and the agent runtime deployed separately on AgentCore.',
+      'Every action writes an event to a transactional outbox (31 event types) that is delivered to S3. The analytics aggregator reads it read-only and stores counts only.',
+      'AWS in Terraform: EKS, ALB, RDS, ECR, KMS and External Secrets. Argo CD GitOps with Image Updater promotes builds through dev, stage and prod.',
+      'Security Hub controls handled in Terraform rather than by hand, and a 13-stage setup guide with an architecture and cost review handed to the client.',
+    ],
+    stack: ['FastAPI', 'Bedrock AgentCore', 'React', 'Terraform', 'EKS', 'Argo CD', 'PostgreSQL', 'Keycloak'],
+    links: [],
+  },
+  {
+    slug: 'agent-orchestration-platform',
+    title: 'AI Agent Orchestration Platform',
+    name: 'Agent orchestration platform',
+    tagline: 'AI coding agents that pick up GitHub work items and run in containers, with every step event-sourced.',
+    color: 'lavender',
+    motif: 'agents',
+    kind: 'Internal platform · Cetana',
+    role: 'Backend engineer at Cetana',
+    overview:
+      'A platform that automates software delivery with specialized AI agents. GitHub work items come in, Claude Code agents work on them in isolated Docker containers, and results go back to the repository. Built on a hexagonal architecture with event sourcing, so every run has a full audit trail and whole workflows can be simulated in tests.',
+    problem:
+      'Handing development work to AI agents only helps if a team can see and trust what happened: which ticket, which agent, what changed and why a run failed. It also has to be testable without spending model credits or touching real repositories.',
+    built: [
+      'Workflow engine that moves GitHub work items through pipeline stages to specialized agents.',
+      'Containerized agent execution with Claude Code, isolated per run.',
+      'Event-sourced audit trail of every workflow step, with web API, CLI, WebSocket and webhook entry points.',
+      'Web UI for configuration, with settings stored in the database instead of files.',
+      'Simulation adapters (in-memory GitHub, Docker and agent) so full workflows run end to end in tests.',
+    ],
+    architecture: [
+      'Hexagonal (ports and adapters): pure domain models, ports such as ITicketSystem, ICodingAgent and IContainer, and adapters for GitHub, Docker and Claude Code.',
+      'Python 3.11 services with Redis and Elasticsearch pipelines and an OpenTelemetry collector.',
+      'Unit, integration and full-workflow simulation test suites, with Docker multi-arch builds and GitHub Actions CI.',
+    ],
+    stack: ['Python', 'Docker', 'Claude Code', 'GitHub API', 'Redis', 'OpenTelemetry'],
+    links: [],
+  },
   {
     slug: 'pestyfi',
     title: 'Pestyfi — Pest Control Booking Platform',
@@ -210,6 +268,52 @@ export const caseStudies: CaseStudy[] = [
       { label: 'BounceBackTrainer code', href: 'https://github.com/MAINAKSAHA07/Bounceapp' },
       { label: 'Bee Data Logger code', href: 'https://github.com/MAINAKSAHA07/volleyball-app' },
     ],
+  },
+];
+
+/** Client and internal work at Cetana. Client names are withheld. */
+export const clientWork: ArchiveProject[] = [
+  {
+    title: 'Commercial and workforce risk engine',
+    description:
+      'Operating platform for professional-services firms that ties contracts (MSAs, SOWs, rate cards) to capacity, timesheets and actuals. Deterministic Python owns every financial number; the LLM only narrates cited facts and fails closed. 439 automated tests and 42 architecture checks, enforced by AST analysis on every build.',
+    tags: ['FastAPI', 'Next.js', 'Supabase', 'PostgreSQL', 'Terraform', 'Cloud Run'],
+    links: [],
+  },
+  {
+    title: 'Natural-language analytics',
+    description:
+      'Plain-English questions over 68 ClickHouse models: a FastAPI service plans the query with GPT-4o-mini, runs it through the Wren semantic layer and streams a narrated answer, with a DuckDB fallback.',
+    tags: ['FastAPI', 'Wren Engine', 'ClickHouse', 'OpenAI', 'EC2'],
+    links: [],
+  },
+  {
+    title: 'HOA community portal',
+    description:
+      'Portal for homeowners and boards plus a platform admin console on one shared API: dues payments through Plaid and Moov, Google sign-in and Gmail, a Gemini assistant and WhatsApp messaging.',
+    tags: ['NestJS', 'TypeORM', 'PostgreSQL', 'React', 'Plaid', 'Supabase'],
+    links: [],
+  },
+  {
+    title: 'Privacy-first autism activity monitor',
+    description:
+      'Families record on their own device; clips are scored after capture by an X-CLIP few-shot action-detection service, and families decide what clinicians can see through grant-scoped rows. An earlier prototype classified three behavioral states from body landmarks at about 29 FPS.',
+    tags: ['FastAPI', 'X-CLIP', 'Supabase RLS', 'React', 'Backblaze B2'],
+    links: [],
+  },
+  {
+    title: 'Portfolio and project operations platform',
+    description:
+      'Portfolios, projects, capacity, financials, RAID logs and people operations for services teams, in one NestJS and React monorepo.',
+    tags: ['NestJS', 'Prisma', 'Supabase Auth', 'React', 'MUI'],
+    links: [],
+  },
+  {
+    title: 'Self-service deployment assistant',
+    description:
+      'Browser-guided installer that clients run locally: verified release download (SHA-256), preflight, install, validation, an evidence bundle and rollback. Privileged steps go through a root helper that accepts only five commands.',
+    tags: ['Python', 'Streamlit', 'nginx', 'GKE'],
+    links: [],
   },
 ];
 

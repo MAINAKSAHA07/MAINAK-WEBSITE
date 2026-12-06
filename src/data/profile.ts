@@ -26,12 +26,12 @@ export const experience: Role[] = [
     period: 'Sep 2026 – Present',
     current: true,
     color: 'mint',
-    summary: 'Scalable backend services and APIs for multi-tenant enterprise platforms.',
+    summary: 'Backend, AI agent and cloud work on client and internal platforms, from health care to professional services.',
     points: [
-      'NestJS, TypeScript, Prisma, PostgreSQL, Python and FastAPI across architecture, auth, observability and production deploys.',
-      'AI agent orchestration: GitHub integrations, containerized agent execution, Redis/Elasticsearch pipelines and automated delivery flows.',
-      'AI security and policy systems: agent discovery, audit evidence, deployment controls and secure gateway services.',
-      'Docker multi-arch deployment tooling with automated testing and GitHub Actions CI/CD.',
+      'Health-benefits client: built an AI care-navigation assistant on Amazon Bedrock AgentCore with FastAPI and React, plus its AWS platform (Terraform, EKS, Argo CD GitOps) and a privacy-safe analytics console.',
+      'AI agent orchestration: GitHub work items run by Claude Code agents in Docker containers, on an event-sourced hexagonal architecture with full simulation tests.',
+      'Commercial and workforce risk engine where deterministic Python owns every number and the LLM only narrates cited facts (439 tests, 42 architecture checks).',
+      'Client builds across NestJS, Prisma, FastAPI and PostgreSQL: an HOA portal with Plaid/Moov payments, plain-English analytics over ClickHouse, a privacy-first autism activity monitor and a self-service deployment assistant.',
     ],
   },
   {

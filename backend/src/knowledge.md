@@ -10,11 +10,11 @@
 
 ## Experience (newest first)
 ### Backend Engineer, Cetana, US (Sep 2026 – Present) (current role)
-Scalable backend services and APIs for multi-tenant enterprise platforms.
-- NestJS, TypeScript, Prisma, PostgreSQL, Python and FastAPI across architecture, auth, observability and production deploys.
-- AI agent orchestration: GitHub integrations, containerized agent execution, Redis/Elasticsearch pipelines and automated delivery flows.
-- AI security and policy systems: agent discovery, audit evidence, deployment controls and secure gateway services.
-- Docker multi-arch deployment tooling with automated testing and GitHub Actions CI/CD.
+Backend, AI agent and cloud work on client and internal platforms, from health care to professional services.
+- Health-benefits client: built an AI care-navigation assistant on Amazon Bedrock AgentCore with FastAPI and React, plus its AWS platform (Terraform, EKS, Argo CD GitOps) and a privacy-safe analytics console.
+- AI agent orchestration: GitHub work items run by Claude Code agents in Docker containers, on an event-sourced hexagonal architecture with full simulation tests.
+- Commercial and workforce risk engine where deterministic Python owns every number and the LLM only narrates cited facts (439 tests, 42 architecture checks).
+- Client builds across NestJS, Prisma, FastAPI and PostgreSQL: an HOA portal with Plaid/Moov payments, plain-English analytics over ClickHouse, a privacy-first autism activity monitor and a self-service deployment assistant.
 
 ### Co-Founder & CTO, Smono.app (Apr 2026 – Sep 2026)
 Architected and shipped the full product across web and mobile, with AI personalization.
@@ -50,6 +50,44 @@ Built and scaled the core edtech platform.
 - SEO and analytics work that lifted search visibility and organic traffic.
 
 ## Case studies (each has its own page)
+### AI Care Navigation Assistant for a Health-Benefits Client, page [/work/ai-care-navigation](/work/ai-care-navigation)
+- Kind: Client work · Cetana
+- Role: Backend, agent and platform engineer at Cetana (client name withheld)
+- Stack: FastAPI, Bedrock AgentCore, React, Terraform, EKS, Argo CD, PostgreSQL, Keycloak
+- Summary: A member-facing AI assistant for a US health-benefits company, from sign-up to a booked nurse callback.
+- Overview: An AI assistant that helps members of employer health plans with onboarding and specialty care: it checks who they are and what they are covered for, matches providers, estimates costs, reads their documents and books a nurse callback. The agent runs on Amazon Bedrock AgentCore with Claude Haiku. The platform runs on AWS, built with Terraform and deployed through Argo CD.
+- Problem: Finding specialty care meant phone calls about eligibility, providers, costs and nurses. The client wanted one assistant to handle all of it safely: verify the member, use only approved data, catch urgent symptoms, and never expose protected health information.
+- What he built:
+  - Passwordless sign-up and sign-in (Keycloak magic links sent through Amazon SES) with checks for census identity, adult age, current coverage and four versioned consents.
+  - Agent runtime on Amazon Bedrock AgentCore: Strands orchestration, seven Gateway/MCP business tools, AgentCore Memory and member context resolved on the server.
+  - Provider matching, plan-benefit cost estimates, encrypted document uploads with knowledge-base retrieval, and nurse callback booking through Cal.com.
+  - Red-flag screening in the backend with fixed urgent guidance. Guest chats are rate-limited and can never call member tools.
+  - Analytics console for staff: 8 sections and 45 defined metrics. Small counts are hidden on the server before they reach the browser, every read goes to an append-only access log, and sign-in is an email link limited to the company domain.
+  - Imaging hand-off: exam lookup and nearby-center search through an imaging marketplace API, with orders and files passed to the client’s Salesforce.
+- Architecture:
+  - React 19 + TypeScript web app, FastAPI backend (async SQLAlchemy, Alembic, PostgreSQL), and the agent runtime deployed separately on AgentCore.
+  - Every action writes an event to a transactional outbox (31 event types) that is delivered to S3. The analytics aggregator reads it read-only and stores counts only.
+  - AWS in Terraform: EKS, ALB, RDS, ECR, KMS and External Secrets. Argo CD GitOps with Image Updater promotes builds through dev, stage and prod.
+  - Security Hub controls handled in Terraform rather than by hand, and a 13-stage setup guide with an architecture and cost review handed to the client.
+
+### AI Agent Orchestration Platform, page [/work/agent-orchestration-platform](/work/agent-orchestration-platform)
+- Kind: Internal platform · Cetana
+- Role: Backend engineer at Cetana
+- Stack: Python, Docker, Claude Code, GitHub API, Redis, OpenTelemetry
+- Summary: AI coding agents that pick up GitHub work items and run in containers, with every step event-sourced.
+- Overview: A platform that automates software delivery with specialized AI agents. GitHub work items come in, Claude Code agents work on them in isolated Docker containers, and results go back to the repository. Built on a hexagonal architecture with event sourcing, so every run has a full audit trail and whole workflows can be simulated in tests.
+- Problem: Handing development work to AI agents only helps if a team can see and trust what happened: which ticket, which agent, what changed and why a run failed. It also has to be testable without spending model credits or touching real repositories.
+- What he built:
+  - Workflow engine that moves GitHub work items through pipeline stages to specialized agents.
+  - Containerized agent execution with Claude Code, isolated per run.
+  - Event-sourced audit trail of every workflow step, with web API, CLI, WebSocket and webhook entry points.
+  - Web UI for configuration, with settings stored in the database instead of files.
+  - Simulation adapters (in-memory GitHub, Docker and agent) so full workflows run end to end in tests.
+- Architecture:
+  - Hexagonal (ports and adapters): pure domain models, ports such as ITicketSystem, ICodingAgent and IContainer, and adapters for GitHub, Docker and Claude Code.
+  - Python 3.11 services with Redis and Elasticsearch pipelines and an OpenTelemetry collector.
+  - Unit, integration and full-workflow simulation test suites, with Docker multi-arch builds and GitHub Actions CI.
+
 ### Pestyfi — Pest Control Booking Platform, page [/work/pestyfi](/work/pestyfi)
 - Kind: Production · Live
 - Role: Full-stack engineer, built end to end
@@ -156,6 +194,14 @@ Built and scaled the core edtech platform.
   - CSV sensor packets (epoch + FSR channels) parsed off the main thread into live dashboard cards.
   - Swift + OpenCV detection pipeline for camera and offline video.
 - Links: [BounceBackTrainer code](https://github.com/MAINAKSAHA07/Bounceapp), [Bee Data Logger code](https://github.com/MAINAKSAHA07/volleyball-app)
+
+## Client work at Cetana (listed at /#work; client names are withheld, never guess them)
+- Commercial and workforce risk engine: Operating platform for professional-services firms that ties contracts (MSAs, SOWs, rate cards) to capacity, timesheets and actuals. Deterministic Python owns every financial number; the LLM only narrates cited facts and fails closed. 439 automated tests and 42 architecture checks, enforced by AST analysis on every build. Stack: FastAPI, Next.js, Supabase, PostgreSQL, Terraform, Cloud Run.
+- Natural-language analytics: Plain-English questions over 68 ClickHouse models: a FastAPI service plans the query with GPT-4o-mini, runs it through the Wren semantic layer and streams a narrated answer, with a DuckDB fallback. Stack: FastAPI, Wren Engine, ClickHouse, OpenAI, EC2.
+- HOA community portal: Portal for homeowners and boards plus a platform admin console on one shared API: dues payments through Plaid and Moov, Google sign-in and Gmail, a Gemini assistant and WhatsApp messaging. Stack: NestJS, TypeORM, PostgreSQL, React, Plaid, Supabase.
+- Privacy-first autism activity monitor: Families record on their own device; clips are scored after capture by an X-CLIP few-shot action-detection service, and families decide what clinicians can see through grant-scoped rows. An earlier prototype classified three behavioral states from body landmarks at about 29 FPS. Stack: FastAPI, X-CLIP, Supabase RLS, React, Backblaze B2.
+- Portfolio and project operations platform: Portfolios, projects, capacity, financials, RAID logs and people operations for services teams, in one NestJS and React monorepo. Stack: NestJS, Prisma, Supabase Auth, React, MUI.
+- Self-service deployment assistant: Browser-guided installer that clients run locally: verified release download (SHA-256), preflight, install, validation, an evidence bundle and rollback. Privileged steps go through a root helper that accepts only five commands. Stack: Python, Streamlit, nginx, GKE.
 
 ## Other projects (listed under "More work" at /#work)
 - AI-Powered Emotion Detection Platform: LLM conversation flows, real-time inference APIs and analytics dashboards. Built and deployed solo. Stack: FastAPI, React, PostgreSQL, AWS EC2, OpenAI.

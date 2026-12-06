@@ -7,7 +7,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { archive, caseStudies } from '../src/data/projects.ts';
+import { archive, caseStudies, clientWork } from '../src/data/projects.ts';
 import { education, experience, leadership, links, skillGroups } from '../src/data/profile.ts';
 import { blogs } from '../src/data/blogs.ts';
 
@@ -58,6 +58,10 @@ for (const c of caseStudies) {
   if (c.links.length) out(`- Links: ${c.links.map((l) => `[${l.label}](${l.href})`).join(', ')}`);
   out();
 }
+
+out('## Client work at Cetana (listed at /#work; client names are withheld, never guess them)');
+for (const p of clientWork) out(`- ${p.title}: ${p.description} Stack: ${p.tags.join(', ')}.`);
+out();
 
 out('## Other projects (listed under "More work" at /#work)');
 for (const p of archive) {

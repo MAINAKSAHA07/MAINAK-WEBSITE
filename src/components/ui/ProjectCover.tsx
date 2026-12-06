@@ -30,6 +30,46 @@ const ProjectCover = ({ motif, color, className = '', label }: Props) => {
 type Draw = (ink: string, paper: string) => JSX.Element;
 
 const MOTIFS: Record<CoverMotif, Draw> = {
+  care: (ink, paper) => (
+    <>
+      {/* Chat window: member question, assistant answer, a booked callback card */}
+      <rect x="92" y="34" width="216" height="182" rx="22" fill={paper} opacity="0.9" />
+      <rect x="176" y="56" width="110" height="26" rx="13" fill={ink} opacity="0.85" />
+      <rect x="114" y="94" width="128" height="12" rx="6" fill={ink} opacity="0.35" />
+      <rect x="114" y="112" width="96" height="12" rx="6" fill={ink} opacity="0.35" />
+      <rect x="114" y="140" width="172" height="52" rx="12" fill={ink} opacity="0.12" />
+      <circle cx="136" cy="166" r="12" fill={ink} />
+      <rect x="157" y="155" width="84" height="9" rx="4.5" fill={ink} opacity="0.7" />
+      <rect x="157" y="170" width="58" height="9" rx="4.5" fill={ink} opacity="0.4" />
+      <path d="M131 166 l4 4 l7 -8" stroke={paper} strokeWidth="2.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Care badge */}
+      <circle cx="322" cy="58" r="24" fill={ink} />
+      <rect x="318" y="46" width="8" height="24" rx="2" fill={paper} />
+      <rect x="310" y="54" width="24" height="8" rx="2" fill={paper} />
+    </>
+  ),
+  agents: (ink, paper) => {
+    const lanes = [76, 125, 174];
+    return (
+      <>
+        {/* Work item → three agent containers → merged result */}
+        <rect x="30" y="100" width="70" height="50" rx="12" fill={paper} />
+        <rect x="44" y="114" width="42" height="7" rx="3.5" fill={ink} opacity="0.7" />
+        <rect x="44" y="128" width="28" height="7" rx="3.5" fill={ink} opacity="0.4" />
+        {lanes.map((y, i) => (
+          <g key={y}>
+            <path d={`M100 125 C 130 125 130 ${y} 160 ${y}`} stroke={ink} strokeWidth="2.5" fill="none" opacity="0.5" />
+            <rect x="160" y={y - 20} width="80" height="40" rx="10" fill={paper} />
+            <circle cx="180" cy={y} r="8" fill={ink} opacity={1 - i * 0.2} />
+            <rect x="194" y={y - 4} width="32" height="8" rx="4" fill={ink} opacity="0.35" />
+            <path d={`M240 ${y} C 270 ${y} 270 125 300 125`} stroke={ink} strokeWidth="2.5" fill="none" opacity="0.5" />
+          </g>
+        ))}
+        <circle cx="328" cy="125" r="28" fill={ink} />
+        <path d="M316 125 l8 8 l16 -17" stroke={paper} strokeWidth="3.5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </>
+    );
+  },
   calendar: (ink, paper) => (
     <>
       <rect x="110" y="40" width="180" height="170" rx="18" fill={paper} />

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
-import { archive, caseStudies } from '../data/projects';
+import { archive, caseStudies, clientWork, type ArchiveProject } from '../data/projects';
 import ProjectCover from './ui/ProjectCover';
 import Reveal from './ui/Reveal';
 import { glassTint, inkText } from '../utils/pastel';
@@ -19,7 +19,7 @@ const Work = () => {
           <p className="eyebrow">Selected work</p>
           <h2 className="section-title mt-3">Things I’ve built and shipped</h2>
           <p className="section-lede">
-            Six projects, each with a short write-up on the problem, what I built and how it fits together.
+            Client and product work, each with a short write-up on the problem, what I built and how it fits together. Client names are withheld.
           </p>
         </Reveal>
 
@@ -67,37 +67,24 @@ const Work = () => {
         <Reveal className="mt-24">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
+              <h3 className="font-display text-[28px] tracking-[-0.02em]">Client work at Cetana</h3>
+              <p className="mt-1 text-[15px] text-ink-secondary">More engagements, described without client names.</p>
+            </div>
+            <p className="font-mono text-[12px] text-ink-muted">{clientWork.length} projects</p>
+          </div>
+          <ProjectList items={clientWork} privateWork />
+        </Reveal>
+
+        <Reveal className="mt-24">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+            <div>
               <h3 className="font-display text-[28px] tracking-[-0.02em]">More work</h3>
               <p className="mt-1 text-[15px] text-ink-secondary">Research, coursework and side projects.</p>
             </div>
             <p className="font-mono text-[12px] text-ink-muted">{archive.length} projects</p>
           </div>
 
-          <ul className="glass mt-8 rounded-card px-6 md:px-8">
-            {visible.map((p) => (
-              <li key={p.title} className="grid gap-2 border-b hairline py-6 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_9.5rem] md:items-start md:gap-10">
-                <h4 className="text-[16px] font-medium leading-snug md:pt-0.5">{p.title}</h4>
-                <div>
-                  <p className="text-[15px] leading-relaxed text-ink-secondary">{p.description}</p>
-                  <p className="mt-1.5 font-mono text-[12px] text-ink-muted">{p.tags.join(' · ')}</p>
-                </div>
-                <div className="flex gap-4 md:justify-end md:pt-0.5">
-                  {p.links.map((l) => (
-                    <a
-                      key={l.href}
-                      href={l.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="link-quiet inline-flex items-center gap-1 whitespace-nowrap text-[14px]"
-                    >
-                      {l.label}
-                      <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
-                    </a>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <ProjectList items={visible} />
 
           {archive.length > ARCHIVE_PREVIEW && (
             <button
@@ -115,5 +102,34 @@ const Work = () => {
     </section>
   );
 };
+
+const ProjectList = ({ items, privateWork = false }: { items: ArchiveProject[]; privateWork?: boolean }) => (
+  <ul className="glass mt-8 rounded-card px-6 md:px-8">
+    {items.map((p) => (
+      <li key={p.title} className="grid gap-2 border-b hairline py-6 last:border-b-0 md:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_9.5rem] md:items-start md:gap-10">
+        <h4 className="text-[16px] font-medium leading-snug md:pt-0.5">{p.title}</h4>
+        <div>
+          <p className="text-[15px] leading-relaxed text-ink-secondary">{p.description}</p>
+          <p className="mt-1.5 font-mono text-[12px] text-ink-muted">{p.tags.join(' · ')}</p>
+        </div>
+        <div className="flex gap-4 md:justify-end md:pt-0.5">
+          {privateWork && p.links.length === 0 && <span className="font-mono text-[12px] text-ink-muted md:pt-1">Private</span>}
+          {p.links.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="link-quiet inline-flex items-center gap-1 whitespace-nowrap text-[14px]"
+            >
+              {l.label}
+              <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
+            </a>
+          ))}
+        </div>
+      </li>
+    ))}
+  </ul>
+);
 
 export default Work;
