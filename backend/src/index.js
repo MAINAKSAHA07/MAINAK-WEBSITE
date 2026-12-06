@@ -6,7 +6,8 @@ const systemPrompt = require('./prompt');
 const PORT = process.env.PORT || 5000;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
 const MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
-const MAX_TOKENS = Number(process.env.CHAT_MAX_TOKENS || 500);
+const OPENAI_BASE_URL = (process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1').replace(/\/$/, '');
+const MAX_TOKENS = Number(process.env.CHAT_MAX_TOKENS || 900);
 
 const ALLOWED_ORIGINS = (
   process.env.ALLOWED_ORIGINS ||
@@ -16,8 +17,10 @@ const ALLOWED_ORIGINS = (
   .map((o) => o.trim())
   .filter(Boolean);
 
-const MAX_MESSAGE_CHARS = 1000;
+// Big enough for a pasted job description.
+const MAX_MESSAGE_CHARS = 4000;
 const MAX_TURNS = 10;
+const TIMEOUT_MS = 45_000;
 const RATE_LIMIT = { windowMs: 10 * 60 * 1000, max: 20 };
 
 const app = express();
@@ -36,7 +39,7 @@ app.use(
     methods: ['GET', 'POST'],
   }),
 );
-app.use(express.json({ limit: '32kb' }));
+app.use(express.json({ limit: '96kb' }));
 
 // --- Small in-memory rate limiter (one instance on Render, so this is enough) ---
 const hits = new Map();
@@ -86,10 +89,13 @@ app.post('/api/chat', rateLimit, async (req, res) => {
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 25_000);
+  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  res.on('close', () => {
+    if (!res.writableEnded) controller.abort(); // visitor closed the chat mid-answer
+  });
 
   try {
-    const upstream = await fetch('https://api.openai.com/v1/chat/completions', {
+    const upstream = await fetch(`${OPENAI_BASE_URL}/chat/completions`, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${OPENAI_API_KEY}`,
@@ -100,22 +106,54 @@ app.post('/api/chat', rateLimit, async (req, res) => {
         messages: [{ role: 'system', content: systemPrompt }, ...messages],
         max_tokens: MAX_TOKENS,
         temperature: 0.4,
+        stream: true,
       }),
       signal: controller.signal,
     });
 
-    if (!upstream.ok) {
-      const detail = await upstream.text();
+    if (!upstream.ok || !upstream.body) {
+      const detail = await upstream.text().catch(() => '');
       console.error('OpenAI error', upstream.status, detail.slice(0, 300));
       return res.status(502).json({ error: 'The assistant is unavailable right now.' });
     }
 
-    const data = await upstream.json();
-    const reply = data.choices?.[0]?.message?.content?.trim();
-    if (!reply) return res.status(502).json({ error: 'Empty reply.' });
-    return res.json({ reply });
+    // Stream plain text to the browser as it arrives: no SSE parsing needed on the client.
+    res.status(200);
+    res.set({
+      'Content-Type': 'text/plain; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'X-Accel-Buffering': 'no',
+    });
+    res.flushHeaders();
+
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let wrote = false;
+    for await (const chunk of upstream.body) {
+      buffer += decoder.decode(chunk, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        const data = line.trim();
+        if (!data.startsWith('data:')) continue;
+        const payload = data.slice(5).trim();
+        if (payload === '[DONE]') continue;
+        try {
+          const delta = JSON.parse(payload).choices?.[0]?.delta?.content;
+          if (delta) {
+            res.write(delta);
+            wrote = true;
+          }
+        } catch {
+          /* partial or keep-alive line */
+        }
+      }
+    }
+    if (!wrote) res.write('Sorry, I could not put an answer together. Try asking another way.');
+    return res.end();
   } catch (err) {
     console.error('Chat failed', err.name, err.message);
+    if (res.headersSent) return res.end();
     return res.status(504).json({ error: 'The assistant took too long to answer.' });
   } finally {
     clearTimeout(timeout);

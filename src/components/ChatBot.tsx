@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUp, MessageCircle, X } from 'lucide-react';
+import { ArrowUp, FileText, Mail, MessageCircle, RotateCcw, X } from 'lucide-react';
 import { trainingData } from '../data/trainingData';
+import { links } from '../data/profile';
+import Markdown from './chat/Markdown';
 
 interface Message {
   role: 'user' | 'assistant';
@@ -9,30 +11,34 @@ interface Message {
 
 const API = (import.meta.env.VITE_CHAT_API_URL as string | undefined)?.replace(/\/$/, '');
 
+const MAX_CHARS = 4000;
+const JD_PROMPT = 'Paste a job description';
+
 const suggestions = [
   'What is Mainak working on now?',
-  'Summarize his production experience',
-  'Why hire him for applied AI?',
-  'Show me his best project',
+  'How did he build the AI calling agent?',
+  'Which projects show backend depth?',
+  JD_PROMPT,
 ];
 
 const greeting: Message = {
   role: 'assistant',
-  content: 'Hi! Ask me about Mainak’s experience, projects, or fit for a role. I can also point you to the right part of the site.',
+  content:
+    'Ask about Mainak’s experience, projects or stack, and I’ll point you to the right page. Recruiters: paste a job description and I’ll map his experience to it.',
 };
 
 /** Used when the chat server isn't configured or can't be reached. */
 const fallback = (q: string): string => {
   const m = q.toLowerCase();
   if (/(project|portfolio|built|best)/.test(m))
-    return 'Flagship work: Pestyfi (/work/pestyfi), Smono (/work/smono), an AI calling agent (/work/ai-calling-agent), Rave ticketing, a multi-tenant restaurant SaaS and Adidas sports research. All are under Work on the home page.';
+    return 'Flagship work: [Pestyfi](/work/pestyfi), [Smono](/work/smono), the [AI calling agent](/work/ai-calling-agent), [Rave](/work/rave) ticketing, a [multi-tenant restaurant SaaS](/work/restaurant-saas) and [Adidas sports research](/work/adidas-sports-research).';
   if (/(why|fit|hire)/.test(m))
-    return 'Production backend and AI agent work at Cetana, end-to-end founder shipping as CTO at Smono, plus research depth in sensors, computer vision and LLM evaluation. Next step: the résumé, or email msaha4@asu.edu.';
+    return 'Production backend and AI agent work at Cetana, end-to-end founder shipping as CTO at Smono, plus research depth in sensors, computer vision and LLM evaluation. Next step: the [résumé](/assets/MAINAKSAHA.pdf), or email msaha4@asu.edu.';
   if (/(experience|work|job|cetana|role|now)/.test(m))
     return 'Mainak is a Backend Engineer at Cetana: multi-tenant APIs and AI agent systems with NestJS, TypeScript, Prisma, FastAPI, Redis and Docker. Before that he was Co-Founder & CTO at Smono.';
   if (/(education|degree|asu|school)/.test(m)) return trainingData.education.graduate;
   if (/(contact|email|reach|linkedin)/.test(m))
-    return `Email ${trainingData.personalInfo.email} or LinkedIn ${trainingData.personalInfo.linkedin}. There's also a form under Contact.`;
+    return `Email ${trainingData.personalInfo.email} or LinkedIn ${trainingData.personalInfo.linkedin}. There's also the [contact form](/#contact).`;
   if (/(skill|stack|tech)/.test(m)) return `Core stack: ${trainingData.skills.join(', ')}.`;
   return 'I can cover Mainak’s roles, projects, skills, education and how to reach him. Try “What is Mainak working on now?”';
 };
@@ -44,7 +50,8 @@ const ChatBot = () => {
   const [loading, setLoading] = useState(false);
   const [waking, setWaking] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
 
   // The free server sleeps when idle. Nudge it awake shortly after the page loads.
   useEffect(() => {
@@ -61,45 +68,100 @@ const ChatBot = () => {
 
   useEffect(() => {
     if (open) inputRef.current?.focus();
+    if (!open) abortRef.current?.abort();
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  const ask = async (history: Message[]): Promise<string> => {
-    const question = history[history.length - 1].content;
-    if (!API) return fallback(question);
+  // Grow the textarea with its content, up to a few lines.
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    el.style.height = `${Math.min(el.scrollHeight, 140)}px`;
+  }, [input, open]);
 
+  /** Replaces the text of the last (assistant) message. */
+  const setReply = (text: string) =>
+    setMessages((m) => [...m.slice(0, -1), { role: 'assistant', content: text }]);
+
+  const ask = async (history: Message[]) => {
+    const question = history[history.length - 1].content;
+    setMessages([...history, { role: 'assistant', content: '' }]);
+    if (!API) return setReply(fallback(question));
+
+    const controller = new AbortController();
+    abortRef.current = controller;
     const slow = setTimeout(() => setWaking(true), 4000);
+    let text = '';
     try {
       const res = await fetch(`${API}/api/chat`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages: history.slice(1).slice(-10) }),
+        body: JSON.stringify({ messages: history.slice(1).filter((m) => m.content).slice(-10) }),
+        signal: controller.signal,
       });
-      const data = await res.json().catch(() => ({}));
-      if (res.status === 429) return data.error || 'That’s a lot of questions. Try again in a few minutes.';
-      if (!res.ok || !data.reply) return fallback(question);
-      return data.reply as string;
+      clearTimeout(slow);
+      setWaking(false);
+      if (res.status === 429) {
+        const data = await res.json().catch(() => ({}));
+        return setReply(data.error || 'That’s a lot of questions. Try again in a few minutes.');
+      }
+      if (!res.ok || !res.body) return setReply(fallback(question));
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+        setReply(text);
+      }
+      if (!text.trim()) setReply(fallback(question));
     } catch {
-      return fallback(question);
+      if (controller.signal.aborted) {
+        if (text) setReply(text);
+        else setMessages((m) => m.slice(0, -1));
+      } else {
+        setReply(text || fallback(question));
+      }
     } finally {
       clearTimeout(slow);
       setWaking(false);
+      abortRef.current = null;
     }
   };
 
   const send = async (raw: string) => {
     const text = raw.trim();
-    if (!text || loading) return;
-    const next = [...messages, { role: 'user' as const, content: text }];
-    setMessages(next);
+    if (loading) return;
+    if (text === JD_PROMPT) {
+      setInput('');
+      inputRef.current?.focus();
+      setMessages((m) => [
+        ...m,
+        { role: 'assistant', content: 'Paste the job description below (up to about 600 words) and send it. I’ll list where Mainak matches, with the projects that show it, and anything the site doesn’t cover.' },
+      ]);
+      return;
+    }
+    if (!text) return;
+    const next = [...messages, { role: 'user' as const, content: text.slice(0, MAX_CHARS) }];
     setInput('');
     setLoading(true);
-    const reply = await ask(next);
-    setMessages((m) => [...m, { role: 'assistant', content: reply }]);
+    await ask(next);
     setLoading(false);
   };
+
+  const reset = () => {
+    abortRef.current?.abort();
+    setMessages([greeting]);
+    setInput('');
+    inputRef.current?.focus();
+  };
+
+  const last = messages[messages.length - 1];
+  const streaming = loading && last.role === 'assistant' && last.content.length > 0;
 
   return (
     <>
@@ -126,9 +188,21 @@ const ChatBot = () => {
               <img src="/mainak.webp" alt="" className="h-9 w-9 rounded-full object-cover object-top" />
               <div>
                 <p className="text-[15px] font-medium leading-tight">Ask about Mainak</p>
-                <p className="text-[13px] text-ink-secondary">AI assistant · answers from his profile</p>
+                <p className="text-[13px] text-ink-secondary">Answers from his site, résumé and posts</p>
               </div>
             </div>
+            <div className="flex items-center gap-1">
+            {messages.length > 1 && (
+              <button
+                type="button"
+                onClick={reset}
+                aria-label="Start a new conversation"
+                title="New conversation"
+                className="flex h-9 w-9 items-center justify-center rounded-full text-ink-secondary hover:bg-ink-surface/60 hover:text-ink-text"
+              >
+                <RotateCcw className="h-4 w-4" strokeWidth={1.75} />
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -137,22 +211,28 @@ const ChatBot = () => {
             >
               <X className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </button>
+            </div>
           </div>
 
           <div className="flex-1 space-y-3 overflow-y-auto px-4 py-5" aria-live="polite">
-            {messages.map((m, i) => (
-              <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <p
-                  className={`max-w-[85%] whitespace-pre-wrap rounded-[18px] px-4 py-2.5 text-[15px] leading-relaxed ${
-                    m.role === 'user' ? 'btn-primary rounded-br-md' : 'glass rounded-bl-md text-ink-text'
-                  }`}
-                >
-                  {m.content}
-                </p>
-              </div>
-            ))}
+            {messages.map((m, i) =>
+              m.role === 'assistant' && !m.content ? null : (
+                <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                  {m.role === 'user' ? (
+                    <p className="btn-primary max-h-60 max-w-[85%] overflow-y-auto whitespace-pre-wrap rounded-[18px] rounded-br-md px-4 py-2.5 text-[15px] leading-relaxed">
+                      {m.content}
+                    </p>
+                  ) : (
+                    <div className="glass max-w-[88%] rounded-[18px] rounded-bl-md px-4 py-3 text-[15px] leading-relaxed text-ink-text">
+                      <Markdown text={m.content} onNavigate={() => setOpen(false)} />
+                    </div>
+                  )}
+                </div>
+              ),
+            )}
 
             {messages.length === 1 && !loading && (
+              <>
               <div className="flex flex-wrap gap-2 pt-1">
                 {suggestions.map((s) => (
                   <button
@@ -165,9 +245,25 @@ const ChatBot = () => {
                   </button>
                 ))}
               </div>
+              <div className="flex gap-2 pt-2">
+                <a
+                  href="/assets/MAINAKSAHA.pdf"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary btn-sm flex-1 justify-center"
+                >
+                  <FileText className="h-4 w-4" strokeWidth={1.75} />
+                  Résumé
+                </a>
+                <a href={`mailto:${links.email}`} className="btn btn-secondary btn-sm flex-1 justify-center">
+                  <Mail className="h-4 w-4" strokeWidth={1.75} />
+                  Email Mainak
+                </a>
+              </div>
+              </>
             )}
 
-            {loading && (
+            {loading && !streaming && (
               <div className="flex items-center gap-2 text-[13px] text-ink-muted">
                 <span className="flex gap-1" aria-hidden>
                   {[0, 1, 2].map((d) => (
@@ -185,15 +281,22 @@ const ChatBot = () => {
               e.preventDefault();
               send(input);
             }}
-            className="flex items-center gap-2 border-t hairline p-3"
+            className="flex items-end gap-2 border-t hairline p-3"
           >
-            <input
+            <textarea
               ref={inputRef}
               value={input}
+              rows={1}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a question"
-              maxLength={1000}
-              className="input-field !h-11 !rounded-full"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  send(input);
+                }
+              }}
+              placeholder="Ask a question or paste a job description"
+              maxLength={MAX_CHARS}
+              className="input-field !min-h-[44px] !resize-none !rounded-[22px] !py-[11px] leading-snug"
               aria-label="Your question"
             />
             <button

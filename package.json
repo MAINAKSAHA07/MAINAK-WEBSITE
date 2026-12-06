@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "knowledge": "node --experimental-strip-types --no-warnings scripts/build-knowledge.ts",
+    "prebuild": "npm run knowledge",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview"

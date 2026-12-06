@@ -276,6 +276,9 @@
     outline: none;
     border-color: rgb(var(--lavender-ink));
   }
+  .input-field[aria-invalid='true'] {
+    border-color: rgb(var(--rose-ink));
+  }
   textarea.input-field {
     @apply h-auto min-h-[140px] resize-y py-3;
   }

@@ -1,48 +1,101 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Send } from 'lucide-react';
-import emailjs from '@emailjs/browser';
+import emailjs, { EmailJSResponseStatus } from '@emailjs/browser';
 import { links } from '../data/profile';
 import Reveal from './ui/Reveal';
 
-type Status = 'idle' | 'sending' | 'sent' | 'error';
+type Status = 'idle' | 'sending' | 'sent' | 'error' | 'limited';
+type Field = 'name' | 'email' | 'message';
+
+// EmailJS IDs are public by design (they ship in every EmailJS site); the env vars just make them easy to swap.
+const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_0m1sx4t';
+const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_i3y94q5';
+const AUTOREPLY_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID as string | undefined;
+const PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '8XeqMzGkb4xXmNV1Q';
+
+const COOLDOWN_MS = 60_000;
+const SENT_KEY = 'contact-sent-at';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+const validate = (f: Record<Field, string>): Partial<Record<Field, string>> => {
+  const e: Partial<Record<Field, string>> = {};
+  if (f.name.trim().length < 2) e.name = 'Add your name';
+  if (!EMAIL_RE.test(f.email.trim())) e.email = 'Add an email he can reply to';
+  if (f.message.trim().length < 10) e.message = 'A sentence or two, please';
+  return e;
+};
 
 const Contact = () => {
-  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [form, setForm] = useState<Record<Field, string>>({ name: '', email: '', message: '' });
+  const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState<Status>('idle');
   const [copied, setCopied] = useState(false);
+  const trap = useRef<HTMLInputElement>(null); // bots fill every field; people never see this one
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    emailjs.init({ publicKey: PUBLIC_KEY, limitRate: { id: 'contact', throttle: 10_000 } });
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus('sending');
-    const serviceID = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_0m1sx4t';
-    const templateID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_i3y94q5';
-    const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '8XeqMzGkb4xXmNV1Q';
+    if (status === 'sending') return;
+    const found = validate(form);
+    setErrors(found);
+    if (Object.keys(found).length) return;
 
-    emailjs
-      .send(
-        serviceID,
-        templateID,
-        {
-          user_name: form.name,
-          from_name: form.name,
-          name: form.name,
-          user_email: form.email,
-          reply_to: form.email,
-          email: form.email,
-          message: form.message,
-          to_name: 'Mainak',
-        },
-        publicKey,
-      )
-      .then(() => {
-        setStatus('sent');
-        setForm({ name: '', email: '', message: '' });
-      })
-      .catch(() => setStatus('error'));
+    if (trap.current?.value) {
+      setStatus('sent'); // quietly drop bot submissions
+      return;
+    }
+    const last = Number(sessionStorage.getItem(SENT_KEY) || 0);
+    if (Date.now() - last < COOLDOWN_MS) {
+      setStatus('limited');
+      return;
+    }
+
+    setStatus('sending');
+    const params = {
+      name: form.name.trim(),
+      from_name: form.name.trim(),
+      user_name: form.name.trim(),
+      email: form.email.trim(),
+      user_email: form.email.trim(),
+      reply_to: form.email.trim(),
+      message: form.message.trim(),
+      to_name: 'Mainak',
+      title: `Portfolio message from ${form.name.trim()}`,
+      time: new Date().toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }),
+      page: window.location.href,
+    };
+
+    try {
+      await emailjs.send(SERVICE_ID, TEMPLATE_ID, params);
+    } catch (err) {
+      const detail = err instanceof EmailJSResponseStatus ? `${err.status} ${err.text}` : String(err);
+      console.error('Contact form: EmailJS rejected the message:', detail);
+      setStatus('error');
+      return;
+    }
+
+    sessionStorage.setItem(SENT_KEY, String(Date.now()));
+    setStatus('sent');
+    setForm({ name: '', email: '', message: '' });
+
+    // The thank-you to the visitor is a nice-to-have: never let it turn a delivered message into an error.
+    if (AUTOREPLY_TEMPLATE_ID) {
+      emailjs.send(SERVICE_ID, AUTOREPLY_TEMPLATE_ID, params).catch((err) => {
+        const detail = err instanceof EmailJSResponseStatus ? `${err.status} ${err.text}` : String(err);
+        console.warn('Contact form: auto-reply failed:', detail);
+      });
+    }
   };
 
-  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-    setForm({ ...form, [e.target.name]: e.target.value });
+  const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const name = e.target.name as Field;
+    setForm({ ...form, [name]: e.target.value });
+    if (errors[name]) setErrors({ ...errors, [name]: undefined });
+    if (status === 'error' || status === 'limited') setStatus('idle');
+  };
 
   const copyEmail = async () => {
     try {
@@ -101,32 +154,62 @@ const Contact = () => {
               </ul>
             </div>
 
-            <form onSubmit={handleSubmit} className="glass space-y-4 rounded-card p-6 sm:p-8">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <label className="block">
-                  <span className="mb-1.5 block text-[14px] text-ink-secondary">Name</span>
-                  <input name="name" value={form.name} onChange={onChange} className="input-field" autoComplete="name" required />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-[14px] text-ink-secondary">Email</span>
-                  <input type="email" name="email" value={form.email} onChange={onChange} className="input-field" autoComplete="email" required />
-                </label>
-              </div>
-              <label className="block">
-                <span className="mb-1.5 block text-[14px] text-ink-secondary">Message</span>
-                <textarea name="message" value={form.message} onChange={onChange} className="input-field" required />
-              </label>
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
-                  <Send className="h-4 w-4" strokeWidth={1.75} />
-                  {status === 'sending' ? 'Sending…' : 'Send message'}
-                </button>
-                <p role="status" className="text-[14px] text-ink-secondary">
-                  {status === 'sent' && 'Thanks, your message is on its way.'}
-                  {status === 'error' && `That didn’t send. Email ${links.email} instead.`}
+            {status === 'sent' ? (
+              <div className="glass flex flex-col justify-center rounded-card p-6 sm:p-8" role="status">
+                <span className="flex h-11 w-11 items-center justify-center rounded-full bg-pastel-mint text-deep-mint">
+                  <Check className="h-5 w-5" strokeWidth={2} />
+                </span>
+                <h3 className="mt-5 font-display text-[28px] leading-tight tracking-[-0.015em]">Message sent</h3>
+                <p className="mt-3 max-w-sm text-[16px] leading-relaxed text-ink-secondary">
+                  It’s in Mainak’s inbox{AUTOREPLY_TEMPLATE_ID ? ', and a copy of the confirmation is on its way to you' : ''}.
+                  He’ll reply to the email you gave.
                 </p>
+                <button type="button" onClick={() => setStatus('idle')} className="btn btn-secondary btn-sm mt-6 self-start">
+                  Send another
+                </button>
               </div>
-            </form>
+            ) : (
+              <form onSubmit={handleSubmit} noValidate className="glass space-y-4 rounded-card p-6 sm:p-8">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Input label="Name" name="name" value={form.name} onChange={onChange} error={errors.name} autoComplete="name" />
+                  <Input label="Email" name="email" type="email" value={form.email} onChange={onChange} error={errors.email} autoComplete="email" />
+                </div>
+                <label className="block">
+                  <span className="mb-1.5 block text-[14px] text-ink-secondary">Message</span>
+                  <textarea
+                    name="message"
+                    value={form.message}
+                    onChange={onChange}
+                    maxLength={3000}
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? 'message-error' : undefined}
+                    placeholder="The role or project, and how to reach you"
+                    className="input-field"
+                  />
+                  {errors.message && <FieldError id="message-error" text={errors.message} />}
+                </label>
+                {/* Honeypot: hidden from people and screen readers. */}
+                <input ref={trap} type="text" name="company" tabIndex={-1} autoComplete="off" aria-hidden className="absolute -left-[9999px] h-px w-px opacity-0" />
+                <div className="flex flex-wrap items-center gap-4 pt-1">
+                  <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
+                    <Send className="h-4 w-4" strokeWidth={1.75} />
+                    {status === 'sending' ? 'Sending…' : 'Send message'}
+                  </button>
+                  <p role="status" className="text-[14px] text-ink-secondary">
+                    {status === 'limited' && 'You just sent one. Give it a minute before sending another.'}
+                    {status === 'error' && (
+                      <>
+                        That didn’t send. Email{' '}
+                        <a href={`mailto:${links.email}`} className="link-underline text-ink-text">
+                          {links.email}
+                        </a>{' '}
+                        instead.
+                      </>
+                    )}
+                  </p>
+                </div>
+              </form>
+            )}
           </div>
         </Reveal>
       </div>
@@ -135,3 +218,29 @@ const Contact = () => {
 };
 
 export default Contact;
+
+const FieldError = ({ id, text }: { id: string; text: string }) => (
+  <span id={id} className="mt-1.5 block text-[13px] text-deep-rose">
+    {text}
+  </span>
+);
+
+interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
+  label: string;
+  name: Field;
+  error?: string;
+}
+
+const Input = ({ label, name, error, ...rest }: InputProps) => (
+  <label className="block">
+    <span className="mb-1.5 block text-[14px] text-ink-secondary">{label}</span>
+    <input
+      name={name}
+      className="input-field"
+      aria-invalid={Boolean(error)}
+      aria-describedby={error ? `${name}-error` : undefined}
+      {...rest}
+    />
+    {error && <FieldError id={`${name}-error`} text={error} />}
+  </label>
+);
