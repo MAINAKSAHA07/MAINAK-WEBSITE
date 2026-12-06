@@ -7,7 +7,10 @@ import Reveal from './ui/Reveal';
 type Status = 'idle' | 'sending' | 'sent' | 'error' | 'limited';
 type Field = 'name' | 'email' | 'message';
 
-// EmailJS IDs are public by design (they ship in every EmailJS site); the env vars just make them easy to swap.
+// Primary path: the site's server sends through Resend (key stays server-side, mail comes from mainaksaha.in).
+const API = (import.meta.env.VITE_CHAT_API_URL as string | undefined)?.replace(/\/$/, '');
+
+// Fallback only, used when the server can't be reached. EmailJS IDs are public by design.
 const SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_0m1sx4t';
 const TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID || 'template_i3y94q5';
 const AUTOREPLY_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_AUTOREPLY_TEMPLATE_ID as string | undefined;
@@ -29,6 +32,9 @@ const Contact = () => {
   const [form, setForm] = useState<Record<Field, string>>({ name: '', email: '', message: '' });
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState<Status>('idle');
+  const [autoReplied, setAutoReplied] = useState(false);
+  const [notice, setNotice] = useState('');
+  const [slow, setSlow] = useState(false);
   const [copied, setCopied] = useState(false);
   const trap = useRef<HTMLInputElement>(null); // bots fill every field; people never see this one
 
@@ -68,11 +74,74 @@ const Contact = () => {
       page: window.location.href,
     };
 
-    try {
-      await emailjs.send(SERVICE_ID, TEMPLATE_ID, params);
-    } catch (err) {
-      const detail = err instanceof EmailJSResponseStatus ? `${err.status} ${err.text}` : String(err);
-      console.error('Contact form: EmailJS rejected the message:', detail);
+    // 1. Server (Resend). Returns null when the server is unreachable or not set up, so we fall back.
+    const viaServer = async (): Promise<'sent' | 'rejected' | null> => {
+      if (!API) return null;
+      try {
+        const res = await fetch(`${API}/api/contact`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: params.name,
+            email: params.email,
+            message: params.message,
+            page: params.page,
+            company: trap.current?.value || '',
+          }),
+          // The free server can take ~50 s to wake from sleep.
+          signal: AbortSignal.timeout(70_000),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          setAutoReplied(Boolean(data.autoReply));
+          return 'sent';
+        }
+        if (res.status === 400 && data.fields) {
+          setErrors(data.fields);
+          return 'rejected';
+        }
+        if (res.status === 429) {
+          setNotice(data.error || 'Too many messages. Try again later.');
+          return 'rejected';
+        }
+        console.error('Contact form: server could not deliver:', res.status, data.error);
+        return null;
+      } catch (err) {
+        console.error('Contact form: server unreachable:', String(err));
+        return null;
+      }
+    };
+
+    // 2. EmailJS fallback.
+    const viaEmailJs = async (): Promise<boolean> => {
+      try {
+        await emailjs.send(SERVICE_ID, TEMPLATE_ID, params);
+      } catch (err) {
+        const detail = err instanceof EmailJSResponseStatus ? `${err.status} ${err.text}` : String(err);
+        console.error('Contact form: EmailJS rejected the message:', detail);
+        return false;
+      }
+      if (AUTOREPLY_TEMPLATE_ID) {
+        emailjs.send(SERVICE_ID, AUTOREPLY_TEMPLATE_ID, params).catch(() => undefined);
+        setAutoReplied(true);
+      } else {
+        setAutoReplied(false);
+      }
+      return true;
+    };
+
+    setNotice('');
+    const slowTimer = setTimeout(() => setSlow(true), 5000);
+    const server = await viaServer().finally(() => {
+      clearTimeout(slowTimer);
+      setSlow(false);
+    });
+    if (server === 'rejected') {
+      setStatus('idle');
+      return;
+    }
+    const delivered = server === 'sent' || (await viaEmailJs());
+    if (!delivered) {
       setStatus('error');
       return;
     }
@@ -80,14 +149,6 @@ const Contact = () => {
     sessionStorage.setItem(SENT_KEY, String(Date.now()));
     setStatus('sent');
     setForm({ name: '', email: '', message: '' });
-
-    // The thank-you to the visitor is a nice-to-have: never let it turn a delivered message into an error.
-    if (AUTOREPLY_TEMPLATE_ID) {
-      emailjs.send(SERVICE_ID, AUTOREPLY_TEMPLATE_ID, params).catch((err) => {
-        const detail = err instanceof EmailJSResponseStatus ? `${err.status} ${err.text}` : String(err);
-        console.warn('Contact form: auto-reply failed:', detail);
-      });
-    }
   };
 
   const onChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -161,7 +222,7 @@ const Contact = () => {
                 </span>
                 <h3 className="mt-5 font-display text-[28px] leading-tight tracking-[-0.015em]">Message sent</h3>
                 <p className="mt-3 max-w-sm text-[16px] leading-relaxed text-ink-secondary">
-                  It’s in Mainak’s inbox{AUTOREPLY_TEMPLATE_ID ? ', and a copy of the confirmation is on its way to you' : ''}.
+                  It’s in Mainak’s inbox{autoReplied ? ', and a confirmation is on its way to you' : ''}.
                   He’ll reply to the email you gave.
                 </p>
                 <button type="button" onClick={() => setStatus('idle')} className="btn btn-secondary btn-sm mt-6 self-start">
@@ -193,10 +254,12 @@ const Contact = () => {
                 <div className="flex flex-wrap items-center gap-4 pt-1">
                   <button type="submit" className="btn btn-primary" disabled={status === 'sending'}>
                     <Send className="h-4 w-4" strokeWidth={1.75} />
-                    {status === 'sending' ? 'Sending…' : 'Send message'}
+                    {status === 'sending' ? (slow ? 'Still sending…' : 'Sending…') : 'Send message'}
                   </button>
                   <p role="status" className="text-[14px] text-ink-secondary">
                     {status === 'limited' && 'You just sent one. Give it a minute before sending another.'}
+                    {status === 'idle' && notice}
+                    {status === 'sending' && slow && 'The server was asleep. This can take up to a minute.'}
                     {status === 'error' && (
                       <>
                         That didn’t send. Email{' '}

@@ -2,6 +2,7 @@ require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const systemPrompt = require('./prompt');
+const { handleContact, contactConfigured } = require('./contact');
 
 const PORT = process.env.PORT || 5000;
 const OPENAI_API_KEY = process.env.OPENAI_API_KEY;
@@ -65,7 +66,7 @@ setInterval(() => {
 }, 60 * 1000).unref();
 
 app.get('/health', (_req, res) => {
-  res.json({ ok: true, model: MODEL, configured: Boolean(OPENAI_API_KEY) });
+  res.json({ ok: true, model: MODEL, configured: Boolean(OPENAI_API_KEY), contact: contactConfigured() });
 });
 
 app.post('/api/chat', rateLimit, async (req, res) => {
@@ -159,6 +160,8 @@ app.post('/api/chat', rateLimit, async (req, res) => {
     clearTimeout(timeout);
   }
 });
+
+app.post('/api/contact', handleContact);
 
 app.use((_req, res) => res.status(404).json({ error: 'Not found' }));
 

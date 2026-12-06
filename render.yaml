@@ -13,6 +13,10 @@ services:
     envVars:
       - key: OPENAI_API_KEY
         sync: false # set in the Render dashboard; never commit it
+      - key: RESEND_API_KEY
+        sync: false # contact form email; set in the dashboard
+      - key: CONTACT_TO
+        sync: false # inbox that receives contact form messages
       - key: OPENAI_MODEL
         value: gpt-4o-mini
       - key: NODE_VERSION
