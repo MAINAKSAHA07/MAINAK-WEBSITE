@@ -1,51 +1,61 @@
-import React from 'react';
+import { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
-import About from './components/About';
-import Projects from './components/Projects';
+import Work from './components/Work';
 import Experience from './components/Experience';
-import Leadership from './components/Leadership';
+import About from './components/About';
 import Blog from './components/Blog';
-import BlogsPage from './components/BlogsPage';
-import BlogPost from './components/BlogPost';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
-import Games from './pages/Games';
-import InteractiveBallsGame from './pages/games/InteractiveBallsGame';
-import StackGame from './pages/games/StackGame';
 import ChatBot from './components/ChatBot';
+import ScrollManager from './components/ScrollManager';
+import CaseStudy from './pages/CaseStudy';
+
+const BlogsPage = lazy(() => import('./components/BlogsPage'));
+const BlogPost = lazy(() => import('./components/BlogPost'));
+const Games = lazy(() => import('./pages/Games'));
+const InteractiveBallsGame = lazy(() => import('./pages/games/InteractiveBallsGame'));
+const StackGame = lazy(() => import('./pages/games/StackGame'));
+
+const Home = () => (
+  <>
+    <Hero />
+    <Work />
+    <Experience />
+    <About />
+    <Blog />
+    <Contact />
+  </>
+);
 
 function App() {
   return (
     <Router>
-      <div className="relative min-h-screen w-full overflow-x-hidden bg-ink-bg text-ink-text">
+      <ScrollManager />
+      <div className="min-h-screen bg-ink-bg text-ink-text">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink-text focus:px-4 focus:py-2 focus:text-ink-bg"
+        >
+          Skip to content
+        </a>
         <Navbar />
-        <div className="relative z-10 pb-24 md:pb-0">
+        <main id="main">
+          <Suspense fallback={<div className="min-h-[80vh]" />}>
           <Routes>
-            <Route
-              path="/"
-              element={
-                <main>
-                  <Hero />
-                  <About />
-                  <Projects />
-                  <Experience />
-                  <Leadership />
-                  <Blog />
-                  <Contact />
-                </main>
-              }
-            />
+            <Route path="/" element={<Home />} />
+            <Route path="/work/:slug" element={<CaseStudy />} />
             <Route path="/blog" element={<BlogsPage />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/games" element={<Games />} />
             <Route path="/games/interactive-balls" element={<InteractiveBallsGame />} />
             <Route path="/games/stack-game" element={<StackGame />} />
           </Routes>
-          <Footer />
-          <ChatBot />
-        </div>
+          </Suspense>
+        </main>
+        <Footer />
+        <ChatBot />
       </div>
     </Router>
   );

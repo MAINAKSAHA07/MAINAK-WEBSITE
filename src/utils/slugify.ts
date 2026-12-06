@@ -25,7 +25,6 @@ export const slugify = (title: string): string => {
 
 export const matchSlug = (urlSlug: string, blogTitle: string): boolean => {
   const generatedSlug = slugify(blogTitle);
-  console.log('Comparing slugs:', { urlSlug, generatedSlug }); // Add logging for debugging
   return urlSlug === generatedSlug;
 };
 

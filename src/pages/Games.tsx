@@ -1,42 +1,37 @@
-import React from 'react';
 import GameCard from '../components/games/GameCard';
 
 const games = [
   {
     title: 'Interactive Balls',
-    description: 'Move your cursor to interact with balls that react to position and motion.',
+    description: 'Move your cursor and watch the balls react to its position and motion.',
     image: '/assets/ball_light.png',
     path: '/games/interactive-balls',
+    tint: 'bg-pastel-sky',
   },
   {
     title: 'Stack Game',
     description: 'Click or press space to stack blocks as high as you can.',
     image: '/assets/stack.png',
     path: '/games/stack-game',
+    tint: 'bg-pastel-peach',
   },
 ];
 
-const Games: React.FC = () => {
-  return (
-    <div className="relative min-h-screen overflow-hidden pb-16 pt-24 text-ink-text">
-      <div className="container relative z-20">
-        <h1 className="section-title">Games</h1>
-        <p className="section-lede">Small interactive experiments built for the browser.</p>
-
-        <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {games.map((game) => (
-            <GameCard
-              key={game.path}
-              title={game.title}
-              description={game.description}
-              image={game.image}
-              path={game.path}
-            />
-          ))}
-        </div>
-      </div>
+const Games = () => (
+  <div className="container pb-16 pt-32 md:pt-40">
+    <div className="page-enter">
+      <p className="eyebrow">Playground</p>
+      <h1 className="mt-3 font-display font-light leading-[1] tracking-[-0.03em] [font-size:clamp(2.75rem,7vw,5rem)]">
+        Small things for fun
+      </h1>
+      <p className="section-lede">Browser experiments I built for fun.</p>
     </div>
-  );
-};
+    <div className="mt-12 grid gap-6 md:grid-cols-2">
+      {games.map((g) => (
+        <GameCard key={g.path} {...g} />
+      ))}
+    </div>
+  </div>
+);
 
 export default Games;

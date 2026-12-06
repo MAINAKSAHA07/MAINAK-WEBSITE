@@ -1,55 +1,42 @@
-import React from 'react';
-import { ArrowRight, Clock } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
-import { blogs } from '../data/blogs';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { sortedPosts } from '../utils/posts';
 import { createBlogUrl } from '../utils/slugify';
+import Reveal from './ui/Reveal';
 
-const Blog: React.FC = () => {
-  const navigate = useNavigate();
-  const sortedBlogs = [...blogs]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 3);
+const colors = ['bg-pastel-sky', 'bg-pastel-rose', 'bg-pastel-mint'];
+
+const Blog = () => {
+  const latest = sortedPosts().slice(0, 3);
 
   return (
-    <section id="blog" className="section-padding relative z-20">
+    <section id="writing" className="section">
       <div className="container">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 className="section-title">Writing</h2>
-            <p className="section-lede">Notes on systems, AI, and building in public.</p>
+            <p className="eyebrow">Writing</p>
+            <h2 className="section-title mt-3">Notes &amp; essays</h2>
           </div>
-          <button
-            onClick={() => navigate('/blog')}
-            className="link-quiet inline-flex items-center gap-2 text-[14px]"
-          >
+          <Link to="/blog" className="btn btn-secondary btn-sm self-start sm:self-auto">
             All posts
-            <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-          </button>
-        </div>
+            <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+          </Link>
+        </Reveal>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
-          {sortedBlogs.map((blog) => (
-            <button
-              key={blog.id}
-              type="button"
-              onClick={() => navigate(createBlogUrl(blog.title))}
-              className="surface flex flex-col overflow-hidden text-left transition-colors duration-150 ease-brand hover:bg-ink-raised"
-            >
-              <div className="h-40 overflow-hidden border-b border-[var(--hairline)] bg-ink-deep">
-                <img src={blog.image} alt="" className="h-full w-full object-cover opacity-90" />
-              </div>
-              <div className="flex flex-1 flex-col p-5">
-                <p className="mono-meta">{blog.category}</p>
-                <h3 className="mt-2 line-clamp-2 text-[16px] font-medium text-ink-text">{blog.title}</h3>
-                <p className="mt-2 line-clamp-3 flex-1 text-[13px] leading-5 text-ink-secondary">
-                  {blog.excerpt}
+        <div className="mt-12 grid gap-5 md:grid-cols-3">
+          {latest.map((post, i) => (
+            <Reveal key={post.id} delay={i * 80}>
+              <Link to={createBlogUrl(post.title)} className={`lift group flex h-full flex-col rounded-card p-7 ${colors[i % 3]}`}>
+                <p className="font-mono text-[12px] text-ink-secondary">
+                  {post.category} · {post.readTime}
                 </p>
-                <div className="mt-4 flex items-center gap-2 text-ink-muted">
-                  <Clock className="h-3.5 w-3.5" strokeWidth={1.5} />
-                  <span className="mono-meta">{blog.readTime}</span>
+                <h3 className="mt-4 flex-1 font-display text-[23px] leading-snug tracking-[-0.015em]">{post.title}</h3>
+                <div className="mt-8 flex items-center justify-between text-[13.5px] text-ink-secondary">
+                  <span>{post.date}</span>
+                  <ArrowUpRight className="h-5 w-5 transition-transform duration-300 group-hover:rotate-45" strokeWidth={1.75} />
                 </div>
-              </div>
-            </button>
+              </Link>
+            </Reveal>
           ))}
         </div>
       </div>

@@ -15,7 +15,6 @@
     "firebase": "^11.6.0",
     "gsap": "^3.13.0",
     "lucide-react": "^0.344.0",
-    "openai": "^6.4.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.27.0",

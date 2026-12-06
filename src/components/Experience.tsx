@@ -1,124 +1,77 @@
-import React from 'react';
+import { ArrowUpRight } from 'lucide-react';
+import { experience, leadership } from '../data/profile';
+import Reveal from './ui/Reveal';
+import { inkBg, inkText, tint } from '../utils/pastel';
 
-const experiences = [
-  {
-    role: 'Backend Engineer',
-    company: 'Cetana, US',
-    period: 'Sep 2026 – Present',
-    description:
-      'Building scalable backend services and APIs for multi-tenant enterprise platforms.',
-    achievements: [
-      'NestJS, TypeScript, Prisma, PostgreSQL, Python, and FastAPI across architecture, auth, observability, and production deploy',
-      'AI agent orchestration: GitHub integrations, containerized agent execution, Redis/Elasticsearch pipelines, automated delivery flows',
-      'AI security and policy systems: agent discovery, audit evidence, deployment controls, secure gateway services',
-      'Docker-based multi-arch deployment tooling with automated testing and GitHub Actions CI/CD',
-    ],
-  },
-  {
-    role: 'Co-Founder · CTO',
-    company: 'Smono.app',
-    period: 'Apr 2026 – Sep 2026',
-    description:
-      'Architected and shipped the full product across web and mobile with AI personalization at scale.',
-    achievements: [
-      'React/TypeScript + PocketBase product live in 9 languages with country-aware pricing across 30 countries',
-      'Server-side AI proxy with rate limiting, caching, and graceful fallback — keys never touch the client',
-      'Behavioral learning and belief-tracking systems measuring change across a 30-day program',
-      'Open Knowledge Format (OKF) git-versioned knowledge base for auditable AI decisions',
-    ],
-  },
-  {
-    role: 'Backend Developer',
-    company: 'Supatrack',
-    period: 'Feb 2026 – May 2026',
-    description:
-      'First engineer on the backend for a live fitness coaching platform.',
-    achievements: [
-      'Owned FastAPI, PostgreSQL, and AWS services from architecture through deployment',
-      'AI nutrition pipelines with OpenAI and external APIs for automated meal logging',
-      'WebSocket services for live coach–client chat and notifications',
-    ],
-  },
-  {
-    role: 'Graduate Research Assistant — Adidas',
-    company: 'Arizona State University',
-    period: 'May 2025 – Aug 2026',
-    description:
-      'Real-time sports tech: sensor streaming, computer vision, and closed-loop feedback.',
-    achievements: [
-      '500Hz dual-device sensor streaming (ESP32 + iOS) with sync, visualization, and haptics',
-      'Swift + OpenCV detection stack for live and recorded training feedback',
-      'End-to-end AI emotion platform with FastAPI, AWS, PostgreSQL, and React',
-    ],
-  },
-  {
-    role: 'Software Engineer, LLM Evaluation',
-    company: 'AfterQuery Experts',
-    period: 'Aug 2025 – Dec 2025',
-    description:
-      'High-throughput evaluation infrastructure for frontier LLM agent workflows.',
-    achievements: [
-      'Distributed evaluation runs with CI-integrated testing and observability',
-      'Adversarial multi-step Unix and infrastructure scenarios for agent reliability',
-    ],
-  },
-  {
-    role: 'Graduate Research Associate',
-    company: 'ASU TEAL Lab',
-    period: 'Aug 2025 – Oct 2025',
-    description:
-      'Interactive haptic research tooling for human-subjects studies.',
-    achievements: [
-      'Audio-Vibration Rating Explorer across 1,000+ sounds and 4,000+ ratings',
-      'Real-time audio-to-vibration mapping with WaveSurfer.js, hosted on AWS EC2',
-    ],
-  },
-  {
-    role: 'Full Stack Developer',
-    company: 'The Language Network',
-    period: 'Aug 2021 – Dec 2022',
-    description: 'Built and scaled the core edtech platform.',
-    achievements: [
-      'Full-stack LMS in React, Node.js, and MongoDB with third-party integrations',
-      'SEO and analytics work that lifted search visibility and organic traffic',
-    ],
-  },
-];
+const Experience = () => (
+  <section id="experience" className="section bg-ink-deep/60">
+    <div className="container">
+      <div className="grid gap-12 lg:grid-cols-[1fr_2fr] lg:gap-16">
+        <Reveal className="lg:sticky lg:top-28 lg:self-start">
+          <p className="eyebrow">Experience</p>
+          <h2 className="section-title mt-3">Where I’ve worked</h2>
+          <p className="section-lede">
+            Production backend work, a startup I co-founded, and research systems. Newest first.
+          </p>
+        </Reveal>
 
-const Experience = () => {
-  return (
-    <section id="experience" className="section-padding relative z-20">
-      <div className="container">
-        <h2 className="section-title">Experience</h2>
-        <p className="section-lede">
-          Production engineering, founder shipping, research systems — newest first.
-        </p>
-
-        <div className="mt-12 space-y-4">
-          {experiences.map((exp) => (
-            <article key={`${exp.company}-${exp.role}`} className="surface p-6 md:p-8">
-              <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
-                <div>
-                  <h3 className="text-[18px] font-medium text-ink-text">{exp.role}</h3>
-                  <p className="mt-1 text-[15px] text-ink-secondary">{exp.company}</p>
-                </div>
-                <p className="mono-meta shrink-0 md:pt-1">{exp.period}</p>
+        <ol className="relative">
+          <span aria-hidden className="absolute bottom-4 left-[7px] top-3 w-px bg-ink-text/10" />
+          {experience.map((job, i) => (
+            <Reveal as="li" key={`${job.company}-${job.role}`} delay={Math.min(i, 3) * 60} className="relative pb-12 pl-10 last:pb-0">
+              <span
+                aria-hidden
+                className={`absolute left-0 top-2 h-[15px] w-[15px] rounded-full border-[3px] border-ink-bg ${inkBg[job.color]}`}
+              />
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <p className="font-mono text-[12.5px] text-ink-muted">{job.period}</p>
+                {job.current && <span className={`chip !py-0.5 !text-[11.5px] ${tint.mint} ${inkText.mint}`}>Current</span>}
               </div>
-              <p className="mt-4 text-[15px] leading-6 text-ink-secondary">{exp.description}</p>
-              <ul className="mt-5 space-y-2">
-                {exp.achievements.map((item) => (
-                  <li key={item} className="flex gap-3 text-[14px] leading-6 text-ink-secondary">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-                    <span>{item}</span>
+              <h3 className="mt-1.5 text-[21px] font-medium tracking-[-0.01em]">{job.role}</h3>
+              <p className={`text-[16px] font-medium ${inkText[job.color]}`}>{job.company}</p>
+              <p className="mt-3 text-[16px] leading-relaxed text-ink-secondary">{job.summary}</p>
+              <ul className="mt-3 space-y-2">
+                {job.points.map((pt) => (
+                  <li key={pt} className="flex gap-3 text-[15px] leading-relaxed text-ink-secondary">
+                    <span aria-hidden className="mt-[11px] h-1 w-3 shrink-0 rounded-full bg-ink-text/20" />
+                    <span>{pt}</span>
                   </li>
                 ))}
               </ul>
-            </article>
+            </Reveal>
           ))}
-        </div>
+        </ol>
       </div>
-    </section>
-  );
-};
+
+      <Reveal className="mt-24">
+        <h3 className="font-display text-[30px] tracking-[-0.02em]">Leadership &amp; recognition</h3>
+        <div className="mt-8 grid gap-5 md:grid-cols-2">
+          {leadership.map((item) => {
+            const body = (
+              <>
+                <p className={`font-mono text-[12px] ${inkText[item.color]}`}>{item.org}</p>
+                <h4 className="mt-2 flex items-start justify-between gap-3 text-[19px] font-medium">
+                  {item.title}
+                  {item.href && <ArrowUpRight className={`h-5 w-5 shrink-0 ${inkText[item.color]}`} strokeWidth={1.75} />}
+                </h4>
+                <p className="mt-2 text-[15px] leading-relaxed text-ink-secondary">{item.text}</p>
+              </>
+            );
+            const cls = `block rounded-card p-7 ${tint[item.color]}`;
+            return item.href ? (
+              <a key={item.title} href={item.href} target="_blank" rel="noopener noreferrer" className={`${cls} lift`}>
+                {body}
+              </a>
+            ) : (
+              <div key={item.title} className={cls}>
+                {body}
+              </div>
+            );
+          })}
+        </div>
+      </Reveal>
+    </div>
+  </section>
+);
 
 export default Experience;

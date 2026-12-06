@@ -1,0 +1,21 @@
+# Render Blueprint: the portfolio chat proxy (backend/).
+services:
+  - type: web
+    name: mainak-portfolio-chat
+    runtime: node
+    plan: free
+    region: oregon
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false # set in the Render dashboard; never commit it
+      - key: OPENAI_MODEL
+        value: gpt-4o-mini
+      - key: NODE_VERSION
+        value: "22"
+      - key: ALLOWED_ORIGINS
+        value: https://mainaksaha.in,https://www.mainaksaha.in,https://mainaksaha-6c3fd.web.app,https://mainaksaha-6c3fd.firebaseapp.com

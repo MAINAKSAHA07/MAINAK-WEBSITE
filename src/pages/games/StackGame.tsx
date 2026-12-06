@@ -226,7 +226,7 @@ const StackGame: React.FC = () => {
       handleKeyDown(e: KeyboardEvent) {
         if (e.keyCode === 32) this.onAction();
       }
-      handleClick(e: MouseEvent) {
+      handleClick(_e: MouseEvent) {
         this.onAction();
       }
       onAction() {
@@ -361,7 +361,7 @@ const StackGame: React.FC = () => {
           className="link-quiet inline-flex items-center gap-2 text-[14px]"
         >
           <ArrowLeft className="h-4 w-4" strokeWidth={1.5} />
-          Games
+          Playground
         </Link>
       </div>
       <div id="container">

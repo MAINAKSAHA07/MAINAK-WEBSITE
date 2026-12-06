@@ -1,32 +1,53 @@
 /** @type {import('tailwindcss').Config} */
+const v = (name) => `rgb(var(--${name}) / <alpha-value>)`;
+
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {
       colors: {
+        // Semantic surfaces. `ink` keys kept so older pages (games, blog HTML) inherit the new theme.
         ink: {
-          bg: '#0b0d14',
-          deep: '#07080d',
-          surface: '#11141c',
-          raised: '#1a1e28',
-          text: '#eef0f5',
-          secondary: '#a3a9b8',
-          muted: '#7a8296',
+          bg: v('bg'),
+          deep: v('bg-deep'),
+          surface: v('surface'),
+          raised: v('raised'),
+          text: v('text'),
+          secondary: v('text-2'),
+          muted: v('muted'),
+        },
+        // Pastel tints (card / chip backgrounds) and their deeper "ink" for text and icons on them.
+        pastel: {
+          lavender: v('lavender'),
+          mint: v('mint'),
+          peach: v('peach'),
+          sky: v('sky'),
+          butter: v('butter'),
+          rose: v('rose'),
+        },
+        deep: {
+          lavender: v('lavender-ink'),
+          mint: v('mint-ink'),
+          peach: v('peach-ink'),
+          sky: v('sky-ink'),
+          butter: v('butter-ink'),
+          rose: v('rose-ink'),
         },
         accent: {
-          DEFAULT: '#c9853f',
-          ink: '#1a1208',
+          DEFAULT: v('lavender-ink'),
+          ink: v('bg'),
         },
       },
       fontFamily: {
-        sans: ['IBM Plex Sans', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
+        display: ['Fraunces', 'ui-serif', 'Georgia', 'serif'],
+        sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"Geist Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
-        control: '8px',
-        card: '12px',
-        panel: '16px',
+        control: '10px',
+        card: '18px',
+        panel: '28px',
       },
       transitionTimingFunction: {
         brand: 'cubic-bezier(0.22, 1, 0.36, 1)',

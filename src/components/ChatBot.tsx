@@ -1,213 +1,210 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { MessageCircle, X, Send } from 'lucide-react';
-import OpenAI from 'openai';
-import { systemPrompt, trainingData } from '../data/trainingData';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowUp, MessageCircle, X } from 'lucide-react';
+import { trainingData } from '../data/trainingData';
 
 interface Message {
-  from: 'user' | 'bot';
-  text: string;
+  role: 'user' | 'assistant';
+  content: string;
 }
+
+const API = (import.meta.env.VITE_CHAT_API_URL as string | undefined)?.replace(/\/$/, '');
 
 const suggestions = [
   'What is Mainak working on now?',
   'Summarize his production experience',
   'Why hire him for applied AI?',
-  'Where are the projects?',
+  'Show me his best project',
 ];
 
-const ChatBot: React.FC = () => {
+const greeting: Message = {
+  role: 'assistant',
+  content: 'Hi! Ask me about Mainak’s experience, projects, or fit for a role. I can also point you to the right part of the site.',
+};
+
+/** Used when the chat server isn't configured or can't be reached. */
+const fallback = (q: string): string => {
+  const m = q.toLowerCase();
+  if (/(project|portfolio|built|best)/.test(m))
+    return 'Flagship work: Pestyfi (/work/pestyfi), Smono (/work/smono), an AI calling agent (/work/ai-calling-agent), Rave ticketing, a multi-tenant restaurant SaaS and Adidas sports research. All are under Work on the home page.';
+  if (/(why|fit|hire)/.test(m))
+    return 'Production backend and AI agent work at Cetana, end-to-end founder shipping as CTO at Smono, plus research depth in sensors, computer vision and LLM evaluation. Next step: the résumé, or email msaha4@asu.edu.';
+  if (/(experience|work|job|cetana|role|now)/.test(m))
+    return 'Mainak is a Backend Engineer at Cetana: multi-tenant APIs and AI agent systems with NestJS, TypeScript, Prisma, FastAPI, Redis and Docker. Before that he was Co-Founder & CTO at Smono.';
+  if (/(education|degree|asu|school)/.test(m)) return trainingData.education.graduate;
+  if (/(contact|email|reach|linkedin)/.test(m))
+    return `Email ${trainingData.personalInfo.email} or LinkedIn ${trainingData.personalInfo.linkedin}. There's also a form under Contact.`;
+  if (/(skill|stack|tech)/.test(m)) return `Core stack: ${trainingData.skills.join(', ')}.`;
+  return 'I can cover Mainak’s roles, projects, skills, education and how to reach him. Try “What is Mainak working on now?”';
+};
+
+const ChatBot = () => {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      from: 'bot',
-      text: 'Ask about Mainak’s experience, projects, or fit for a role. I can also point you to the right section of the site.',
-    },
-  ]);
-  const [isLoading, setIsLoading] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
-  const responseCache = useRef<Map<string, string>>(new Map());
+  const [messages, setMessages] = useState<Message[]>([greeting]);
+  const [loading, setLoading] = useState(false);
+  const [waking, setWaking] = useState(false);
+  const endRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  const openai = new OpenAI({
-    apiKey: import.meta.env.VITE_chatgptapi,
-    dangerouslyAllowBrowser: true,
-  });
+  // The free server sleeps when idle. Nudge it awake shortly after the page loads.
+  useEffect(() => {
+    if (!API) return;
+    const t = setTimeout(() => {
+      fetch(`${API}/health`).catch(() => undefined);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
-    if (open && messagesEndRef.current) {
-      messagesEndRef.current.scrollIntoView({ behavior: 'smooth' });
-    }
-  }, [messages, open]);
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [messages, loading, open]);
 
-  const getFallbackResponse = (userMsg: string): string => {
-    const msg = userMsg.toLowerCase();
-    if (/(hi|hello|hey)\b/.test(msg)) {
-      return 'Ask about Cetana, Smono, projects, education, or how to contact Mainak.';
-    }
-    if (/(experience|work|job|cetana|role)/.test(msg)) {
-      return `Mainak is a Backend Engineer at Cetana building multi-tenant APIs and AI agent systems with NestJS, TypeScript, Prisma, FastAPI, Redis, and Docker. Before that he was Co-Founder and CTO at Smono. See Experience at ${trainingData.siteMap.experience}.`;
-    }
-    if (/(project|portfolio|built)/.test(msg)) {
-      return `Flagship work includes Pestyfi, Smono, Rave, restaurant multi-tenant SaaS, AI calling agents, and ASU research tools. Open Projects at ${trainingData.siteMap.projects}.`;
-    }
-    if (/(education|degree|asu|school)/.test(msg)) {
-      return trainingData.education.graduate;
-    }
-    if (/(contact|email|reach|linkedin|hire)/.test(msg)) {
-      return `Email ${trainingData.personalInfo.email} or LinkedIn ${trainingData.personalInfo.linkedin}. Contact form: ${trainingData.siteMap.contact}.`;
-    }
-    if (/(skill|stack|tech)/.test(msg)) {
-      return `Core stack: ${trainingData.skills.join(', ')}.`;
-    }
-    if (/(why|fit|hire|outreach)/.test(msg)) {
-      return 'Strong fit for backend / applied AI roles: production agent systems at Cetana, end-to-end founder shipping at Smono, plus research depth in sensors, CV, and LLM evaluation. Download the resume from the hero or Contact section to continue.';
-    }
-    return 'I can cover Mainak’s roles, projects, skills, education, and contact paths. Try “What is Mainak working on now?” or open Contact.';
-  };
+  useEffect(() => {
+    if (open) inputRef.current?.focus();
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
 
-  const getBotResponse = async (userMsg: string): Promise<string> => {
-    const cacheKey = userMsg.toLowerCase().trim();
-    if (responseCache.current.has(cacheKey)) {
-      return responseCache.current.get(cacheKey)!;
-    }
+  const ask = async (history: Message[]): Promise<string> => {
+    const question = history[history.length - 1].content;
+    if (!API) return fallback(question);
 
-    if (!import.meta.env.VITE_chatgptapi || import.meta.env.VITE_chatgptapi === 'your_openai_api_key_here') {
-      return getFallbackResponse(userMsg);
-    }
-
+    const slow = setTimeout(() => setWaking(true), 4000);
     try {
-      const recentMessages = messages.slice(1).slice(-10).map((msg) => ({
-        role: (msg.from === 'user' ? 'user' : 'assistant') as 'user' | 'assistant',
-        content: msg.text,
-      }));
-
-      const completion = await openai.chat.completions.create({
-        model: import.meta.env.VITE_CHATBOT_MODEL || 'gpt-4o-mini',
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...recentMessages,
-          { role: 'user', content: userMsg },
-        ],
-        max_tokens: parseInt(import.meta.env.VITE_CHATBOT_MAX_TOKENS || '700', 10),
-        temperature: parseFloat(import.meta.env.VITE_CHATBOT_TEMPERATURE || '0.4'),
+      const res = await fetch(`${API}/api/chat`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages: history.slice(1).slice(-10) }),
       });
-
-      const response =
-        completion.choices[0]?.message?.content?.trim() || getFallbackResponse(userMsg);
-      responseCache.current.set(cacheKey, response);
-      return response;
-    } catch (error) {
-      console.error('OpenAI API Error:', error);
-      return getFallbackResponse(userMsg);
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 429) return data.error || 'That’s a lot of questions. Try again in a few minutes.';
+      if (!res.ok || !data.reply) return fallback(question);
+      return data.reply as string;
+    } catch {
+      return fallback(question);
+    } finally {
+      clearTimeout(slow);
+      setWaking(false);
     }
   };
 
-  const sendMessage = async (raw: string) => {
-    if (!raw.trim() || isLoading) return;
-    const userMsg = raw.trim();
-    setMessages((msgs) => [...msgs, { from: 'user', text: userMsg }]);
+  const send = async (raw: string) => {
+    const text = raw.trim();
+    if (!text || loading) return;
+    const next = [...messages, { role: 'user' as const, content: text }];
+    setMessages(next);
     setInput('');
-    setIsLoading(true);
-    try {
-      const response = await getBotResponse(userMsg);
-      setMessages((msgs) => [...msgs, { from: 'bot', text: response }]);
-    } catch {
-      setMessages((msgs) => [...msgs, { from: 'bot', text: getFallbackResponse(userMsg) }]);
-    } finally {
-      setIsLoading(false);
-    }
+    setLoading(true);
+    const reply = await ask(next);
+    setMessages((m) => [...m, { role: 'assistant', content: reply }]);
+    setLoading(false);
   };
 
   return (
     <>
-      <button
-        className="fixed bottom-6 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-control border border-[var(--hairline)] bg-ink-surface text-ink-text transition-colors duration-150 ease-brand hover:bg-ink-raised"
-        onClick={() => setOpen(true)}
-        style={{ display: open ? 'none' : 'flex' }}
-        aria-label="Open portfolio assistant"
-      >
-        <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.5} />
-      </button>
+      {!open && (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Open the portfolio assistant"
+          className="fixed bottom-5 right-5 z-50 flex items-center gap-2 rounded-full bg-ink-text py-3 pl-4 pr-5 text-[14.5px] font-medium text-ink-bg shadow-[0_14px_34px_-14px_rgb(var(--text)/0.6)] transition-transform hover:-translate-y-0.5 sm:bottom-7 sm:right-7"
+        >
+          <MessageCircle className="h-[18px] w-[18px]" strokeWidth={1.9} />
+          Ask about Mainak
+        </button>
+      )}
 
       {open && (
-        <div className="fixed bottom-6 right-6 z-50 flex h-[min(560px,70vh)] w-[min(380px,92vw)] flex-col overflow-hidden rounded-panel border border-[var(--hairline)] bg-ink-surface shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
-          <div className="flex items-center justify-between border-b border-[var(--hairline)] px-4 py-3">
-            <div>
-              <p className="text-[14px] font-medium text-ink-text">Portfolio assistant</p>
-              <p className="mono-meta mt-0.5 inline-flex items-center gap-2">
-                <span className="status-dot" />
-                grounded on site facts
-              </p>
+        <div
+          role="dialog"
+          aria-label="Portfolio assistant"
+          className="page-enter fixed inset-x-3 bottom-3 z-50 flex h-[min(600px,78vh)] flex-col overflow-hidden rounded-[26px] border hairline bg-ink-surface shadow-[0_24px_60px_-24px_rgb(var(--text)/0.5)] sm:inset-x-auto sm:bottom-7 sm:right-7 sm:w-[400px]"
+        >
+          <div className="flex items-center justify-between bg-pastel-lavender px-5 py-4">
+            <div className="flex items-center gap-3">
+              <img src="/mainak.webp" alt="" className="h-9 w-9 rounded-full object-cover object-top" />
+              <div>
+                <p className="text-[15px] font-medium leading-tight">Ask about Mainak</p>
+                <p className="text-[12.5px] text-ink-secondary">AI assistant · answers from his profile</p>
+              </div>
             </div>
             <button
+              type="button"
               onClick={() => setOpen(false)}
               aria-label="Close assistant"
-              className="text-ink-muted transition-colors hover:text-ink-text"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-ink-secondary hover:bg-ink-surface/60 hover:text-ink-text"
             >
-              <X className="h-[18px] w-[18px]" strokeWidth={1.5} />
+              <X className="h-[18px] w-[18px]" strokeWidth={1.75} />
             </button>
           </div>
 
-          <div className="flex-1 space-y-3 overflow-y-auto bg-ink-bg px-4 py-4">
-            {messages.map((msg, i) => (
-              <div key={i} className={`flex ${msg.from === 'user' ? 'justify-end' : 'justify-start'}`}>
-                <div
-                  className={`max-w-[85%] rounded-control px-3 py-2 text-[13px] leading-5 ${
-                    msg.from === 'user'
-                      ? 'bg-ink-text text-ink-bg'
-                      : 'border border-[var(--hairline)] bg-ink-surface text-ink-secondary'
+          <div className="flex-1 space-y-3 overflow-y-auto px-4 py-5" aria-live="polite">
+            {messages.map((m, i) => (
+              <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <p
+                  className={`max-w-[85%] whitespace-pre-wrap rounded-[18px] px-4 py-2.5 text-[14.5px] leading-relaxed ${
+                    m.role === 'user' ? 'rounded-br-md bg-ink-text text-ink-bg' : 'rounded-bl-md bg-ink-raised text-ink-text'
                   }`}
                 >
-                  {msg.text}
-                </div>
+                  {m.content}
+                </p>
               </div>
             ))}
 
-            {messages.length <= 2 && (
+            {messages.length === 1 && !loading && (
               <div className="flex flex-wrap gap-2 pt-1">
-                {suggestions.map((item) => (
+                {suggestions.map((s) => (
                   <button
-                    key={item}
+                    key={s}
                     type="button"
-                    onClick={() => sendMessage(item)}
-                    className="rounded-control border border-[var(--hairline)] bg-ink-raised px-2.5 py-1.5 text-left text-[12px] text-ink-secondary transition-colors hover:text-ink-text"
+                    onClick={() => send(s)}
+                    className="rounded-full border hairline px-3 py-1.5 text-left text-[13px] text-ink-secondary transition-colors hover:bg-pastel-lavender hover:text-ink-text"
                   >
-                    {item}
+                    {s}
                   </button>
                 ))}
               </div>
             )}
 
-            {isLoading && (
-              <div className="inline-flex items-center gap-2 rounded-control border border-[var(--hairline)] bg-ink-surface px-3 py-2">
-                <span className="mono-meta">Thinking</span>
+            {loading && (
+              <div className="flex items-center gap-2 text-[13px] text-ink-muted">
+                <span className="flex gap-1" aria-hidden>
+                  {[0, 1, 2].map((d) => (
+                    <span key={d} className="h-1.5 w-1.5 rounded-full bg-ink-muted motion-safe:animate-bounce" style={{ animationDelay: `${d * 120}ms` }} />
+                  ))}
+                </span>
+                {waking ? 'Waking up the assistant…' : 'Thinking…'}
               </div>
             )}
-            <div ref={messagesEndRef} />
+            <div ref={endRef} />
           </div>
 
-          <div className="flex items-center gap-2 border-t border-[var(--hairline)] bg-ink-surface px-3 py-3">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+            className="flex items-center gap-2 border-t hairline p-3"
+          >
             <input
-              type="text"
-              className="input-field h-10 flex-1"
-              placeholder="Ask about Mainak"
+              ref={inputRef}
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' && !isLoading) sendMessage(input);
-              }}
-              disabled={isLoading}
-              autoFocus
+              placeholder="Ask a question"
+              maxLength={1000}
+              className="input-field !h-11 !rounded-full"
+              aria-label="Your question"
             />
             <button
-              className="btn btn-primary h-10 w-10 shrink-0 px-0"
-              onClick={() => sendMessage(input)}
-              disabled={isLoading}
-              aria-label="Send message"
+              type="submit"
+              disabled={loading || !input.trim()}
+              aria-label="Send"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink-text text-ink-bg transition-opacity disabled:opacity-35"
             >
-              <Send className="h-4 w-4" strokeWidth={1.5} />
+              <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2} />
             </button>
-          </div>
+          </form>
         </div>
       )}
     </>
