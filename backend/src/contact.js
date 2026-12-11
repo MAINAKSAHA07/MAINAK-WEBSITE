@@ -9,6 +9,14 @@ const SITE = 'https://mainaksaha.in';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const LIMITS = { name: 100, email: 200, message: 3000 };
 const RATE = { windowMs: 60 * 60 * 1000, max: 5 }; // per IP per hour
+// Ceilings across all visitors, so rotating IPs can't turn the form into a mail cannon.
+const DAILY = { messages: Number(process.env.CONTACT_DAILY_MAX || 40), autoReplies: Number(process.env.CONTACT_AUTOREPLY_DAILY_MAX || 25) };
+const day = { date: '', messages: 0, autoReplies: 0 };
+function today() {
+  const d = new Date().toISOString().slice(0, 10);
+  if (day.date !== d) Object.assign(day, { date: d, messages: 0, autoReplies: 0 });
+  return day;
+}
 
 const configured = () => Boolean(RESEND_API_KEY && CONTACT_TO);
 
@@ -70,18 +78,18 @@ function ownerEmail({ name, email, message, page }) {
   };
 }
 
-function visitorEmail({ name, message }) {
-  const first = name.split(/\s+/)[0];
+// The thank-you goes to an address nobody has verified, so it carries no visitor-written text:
+// otherwise anyone could use this form to send their own words from mainaksaha.in to any inbox.
+function visitorEmail() {
   return {
     subject: 'Thanks for your message',
     html: shell(`
-<p style="margin:0 0 16px;font-size:16px">Hi ${esc(first)},</p>
-<p style="margin:0 0 16px;font-size:16px;line-height:1.6">Thanks for getting in touch. Your message reached me and I’ll reply to this address.</p>
-<p style="margin:0 0 6px;font-size:13px;color:#7a7186">What you sent</p>
-<div style="margin:0 0 20px;padding:14px 16px;background:#f5f1fb;border-radius:12px;font-size:14px;line-height:1.6;color:#4a4256;white-space:pre-wrap">${esc(message)}</div>
+<p style="margin:0 0 16px;font-size:16px">Hi,</p>
+<p style="margin:0 0 16px;font-size:16px;line-height:1.6">Thanks for getting in touch through mainaksaha.in. Your message reached me and I’ll reply to this address.</p>
+<p style="margin:0 0 16px;font-size:14px;line-height:1.6;color:#7a7186">If you didn’t send a message, you can ignore this email.</p>
 <p style="margin:0;font-size:16px">Mainak Saha</p>
 <p style="margin:4px 0 0;font-size:13px"><a href="${SITE}" style="color:#5b4a8a">mainaksaha.in</a> · <a href="mailto:${PUBLIC_EMAIL}" style="color:#5b4a8a">${PUBLIC_EMAIL}</a></p>`),
-    text: `Hi ${first},\n\nThanks for getting in touch. Your message reached me and I'll reply to this address.\n\nWhat you sent:\n${message}\n\nMainak Saha\n${SITE} · ${PUBLIC_EMAIL}`,
+    text: `Hi,\n\nThanks for getting in touch through mainaksaha.in. Your message reached me and I'll reply to this address.\n\nIf you didn't send a message, you can ignore this email.\n\nMainak Saha\n${SITE} · ${PUBLIC_EMAIL}`,
   };
 }
 
@@ -108,6 +116,13 @@ async function handleContact(req, res) {
     return res.status(429).json({ error: 'Too many messages from this connection. Try again later or email directly.' });
   }
 
+  const counts = today();
+  if (counts.messages >= DAILY.messages) {
+    console.warn('Contact: daily message ceiling reached');
+    return res.status(429).json({ error: 'The form is busy today. Please email directly.' });
+  }
+  counts.messages += 1;
+
   try {
     const owner = ownerEmail({ name, email, message, page });
     await send({ from: CONTACT_FROM, to: [CONTACT_TO], reply_to: email, ...owner });
@@ -117,12 +132,15 @@ async function handleContact(req, res) {
   }
 
   // The thank-you is a courtesy: a failure here never turns a delivered message into an error.
-  let autoReply = true;
-  try {
-    await send({ from: CONTACT_FROM, to: [email], reply_to: PUBLIC_EMAIL, ...visitorEmail({ name, message }) });
-  } catch (err) {
-    autoReply = false;
-    console.warn('Contact: auto-reply failed', err.message);
+  let autoReply = false;
+  if (counts.autoReplies < DAILY.autoReplies) {
+    counts.autoReplies += 1;
+    try {
+      await send({ from: CONTACT_FROM, to: [email], reply_to: PUBLIC_EMAIL, ...visitorEmail() });
+      autoReply = true;
+    } catch (err) {
+      console.warn('Contact: auto-reply failed', err.message);
+    }
   }
 
   return res.json({ ok: true, autoReply });

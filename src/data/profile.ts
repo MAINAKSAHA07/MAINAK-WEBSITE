@@ -105,7 +105,7 @@ export const experience: Role[] = [
   {
     role: 'Full Stack Developer',
     company: 'The Language Network',
-    period: 'Aug 2021 – Dec 2022',
+    period: 'Jun 2023 – Aug 2024',
     color: 'mint',
     summary: 'Built and scaled the core edtech platform.',
     points: [

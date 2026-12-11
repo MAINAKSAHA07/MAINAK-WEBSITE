@@ -62,7 +62,7 @@ export const trainingData = {
     {
       role: 'Full Stack Developer',
       company: 'The Language Network',
-      period: 'Aug 2021 – Dec 2022',
+      period: 'Jun 2023 – Aug 2024',
       summary: 'LMS in React/Node/MongoDB; SEO and growth work.',
     },
   ],

@@ -23,10 +23,17 @@ const MAX_MESSAGE_CHARS = 4000;
 const MAX_TURNS = 10;
 const TIMEOUT_MS = 45_000;
 const RATE_LIMIT = { windowMs: 10 * 60 * 1000, max: 20 };
+// Ceiling across all visitors per UTC day, so the OpenAI bill has a hard upper bound.
+const CHAT_DAILY_MAX = Number(process.env.CHAT_DAILY_MAX || 1500);
+const chatDay = { date: '', count: 0 };
 
 const app = express();
 app.set('trust proxy', 1); // Render sits behind a proxy; needed for the real client IP.
 app.disable('x-powered-by');
+app.use((_req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY' });
+  next();
+});
 
 app.use(
   cors({
@@ -74,6 +81,13 @@ app.post('/api/chat', rateLimit, async (req, res) => {
     return res.status(503).json({ error: 'Assistant is not configured.' });
   }
 
+  const d = new Date().toISOString().slice(0, 10);
+  if (chatDay.date !== d) Object.assign(chatDay, { date: d, count: 0 });
+  if (chatDay.count >= CHAT_DAILY_MAX) {
+    console.warn('Chat: daily ceiling reached');
+    return res.status(429).json({ error: 'The assistant is resting for today. Email works any time.' });
+  }
+
   const raw = Array.isArray(req.body?.messages) ? req.body.messages : null;
   if (!raw || raw.length === 0) {
     return res.status(400).json({ error: 'Send { messages: [{ role, content }] }.' });
@@ -89,6 +103,7 @@ app.post('/api/chat', rateLimit, async (req, res) => {
     return res.status(400).json({ error: 'The last message must be from the user.' });
   }
 
+  chatDay.count += 1;
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
   res.on('close', () => {

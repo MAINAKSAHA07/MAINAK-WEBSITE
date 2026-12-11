@@ -50,7 +50,7 @@ Interactive haptics research tooling for human-subjects studies.
 Revenue forecasting for merchants.
 - Per-merchant revenue forecasts (Holt-Winters, SARIMA) with Azure feature engineering and Docker.
 
-### Full Stack Developer, The Language Network (Aug 2021 – Dec 2022)
+### Full Stack Developer, The Language Network (Jun 2023 – Aug 2024)
 Built and scaled the core edtech platform.
 - Built the web platform and LMS from scratch (React, Node.js, MongoDB) with 5+ third-party integrations.
 - Raised search visibility 60% through SEO, put 10+ keywords on the first page and lifted traffic 50%.

@@ -43,3 +43,13 @@ and rebuild the site.
 
 The free plan sleeps after ~15 minutes idle. The site sends a `/health` ping on load, so it's usually awake by
 the time someone opens the chat.
+
+## Abuse limits
+
+All optional env vars; the defaults are shown.
+
+- `CHAT_DAILY_MAX=1500`: chat requests per UTC day across all visitors, so the OpenAI bill has a ceiling.
+- `CONTACT_DAILY_MAX=40`: contact messages per UTC day.
+- `CONTACT_AUTOREPLY_DAILY_MAX=25`: thank-you emails per UTC day.
+
+The thank-you email never repeats anything the visitor typed. It goes to an unverified address, so echoing the message would let anyone send their own words from mainaksaha.in to any inbox.
